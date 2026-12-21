@@ -157,6 +157,49 @@
     else window.addEventListener('load', () => setTimeout(done, 2200));
   }
 
+  /* ---------------------------------------------------------------- youtube */
+  // i Radio 99.9 is the station's video channel: wherever the site shows video
+  // (player panel, Live TV page, home video section) this channel runs.
+  const YT = {
+    channelId: 'UCKkEbFWz52FVJZuJpU1l2OQ',
+    handle: '@iradio99.9',
+    channelUrl: 'https://www.youtube.com/@iradio99.9',
+  };
+
+  function ytIframe(kind = 'live', autoplay = false) {
+    const src =
+      kind === 'uploads'
+        ? `https://www.youtube.com/embed/videoseries?list=UU${YT.channelId.slice(2)}&rel=0&autoplay=${autoplay ? 1 : 0}`
+        : `https://www.youtube.com/embed/live_stream?channel=${YT.channelId}&rel=0&autoplay=${autoplay ? 1 : 0}`;
+    return `<iframe src="${src}" title="i Radio 99.9 live video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+  }
+
+  function ytVideoId(url) {
+    const match = String(url || '').match(
+      /(?:youtube\.com\/(?:watch\?v=|live\/|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/
+    );
+    return match ? match[1] : null;
+  }
+
+  /**
+   * Turn any video reference into an embeddable URL.
+   * - empty, @handle, /channel/, /c/, /user/, live_stream -> i Radio 99.9 live stream
+   * - a normal YouTube video link -> that video
+   * - anything else -> null (caller renders a plain <video> tag)
+   */
+  function ytEmbedSrc(url, { autoplay = false } = {}) {
+    const raw = String(url || '').trim();
+    const flag = `autoplay=${autoplay ? 1 : 0}&rel=0`;
+    if (!raw) return `https://www.youtube.com/embed/live_stream?channel=${YT.channelId}&${flag}`;
+    if (/^@/.test(raw) || /youtube\.com\/(@|channel\/|c\/|user\/)/i.test(raw) || /live_stream/i.test(raw)) {
+      return `https://www.youtube.com/embed/live_stream?channel=${YT.channelId}&${flag}`;
+    }
+    const id = ytVideoId(raw);
+    if (id) return `https://www.youtube.com/embed/${id}?${flag}`;
+    if (/^[\w-]{11}$/.test(raw)) return `https://www.youtube.com/embed/${raw}?${flag}`;
+    return null;
+  }
+
   /* ---------------------------------------------------------------- player */
   const Player = (function () {
     let audio = null;
@@ -258,13 +301,16 @@
 
       const videoBox = bar.querySelector('.player-video');
       if (videoBox) {
-        const url = ch.video_url || '';
-        const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|live\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
-        videoBox.innerHTML = yt
-          ? `<iframe src="https://www.youtube.com/embed/${yt[1]}?autoplay=0" title="${escapeHtml(ch.name)} live video" allowfullscreen></iframe>`
-          : url
-            ? `<video src="${escapeHtml(url)}" controls playsinline style="width:100%;height:100%;object-fit:cover"></video>`
-            : '<div style="position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:.9rem">No live video for this station</div>';
+        const embed = ytEmbedSrc(ch.video_url, { autoplay: false });
+        videoBox.innerHTML = embed
+          ? `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(ch.name)} live video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
+          : ch.video_url
+            ? `<video src="${escapeHtml(ch.video_url)}" controls playsinline style="width:100%;height:100%;object-fit:cover"></video>`
+            : ytIframe('live');
+      }
+      const videoCaption = bar.querySelector('.player-video-caption');
+      if (videoCaption) {
+        videoCaption.innerHTML = `i Radio 99.9 · live video on YouTube <a href="${YT.channelUrl}" target="_blank" rel="noopener">open channel</a>`;
       }
     }
 
@@ -293,5 +339,8 @@
     Player.init();
   });
 
-  window.IRadio = { api, toast, escapeHtml, initials, genreLabel, formatDate, Player, initPreloader, GENRE_LABELS };
+  window.IRadio = {
+    api, toast, escapeHtml, initials, genreLabel, formatDate, Player, initPreloader, GENRE_LABELS,
+    YT, ytIframe, ytVideoId, ytEmbedSrc,
+  };
 })();

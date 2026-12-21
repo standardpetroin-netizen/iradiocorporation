@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models.dart';
+import '../screens/live_tv_screen.dart';
 import '../services/player_service.dart';
 import '../theme.dart';
 
@@ -96,6 +97,13 @@ class MiniPlayer extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 4),
+                  IconButton(
+                    tooltip: 'Watch i Radio 99.9',
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => LiveTvScreen(player: player)),
+                    ),
+                    icon: const Icon(Icons.live_tv_rounded, color: Colors.white70, size: 20),
+                  ),
                   IconButton(
                     onPressed: player.stop,
                     icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),

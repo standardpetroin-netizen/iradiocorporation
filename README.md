@@ -22,7 +22,11 @@ iradio-corporation/
   rotating society slogans (🌱 Save Tree / ⚡ Save Energy / 🇮🇳 Save Power of Nation),
   Who We Are, What We Offer, stats, testimonial, call to action.
 - Catalog: every station with live playback, search, genre filters, sorting,
-  sticky audio player with volume, expandable video panel for YouTube/HLS streams.
+  sticky audio player with volume, expandable video panel.
+- Live TV (`live.html`): the **i Radio 99.9** YouTube channel
+  ([youtube.com/@iradio99.9](https://www.youtube.com/@iradio99.9)) embedded with a
+  live-stream tab and a latest-uploads tab. The same channel video runs behind every
+  station in the player and in the home page video section, so video is never empty.
 - About: founder story (Narhari Patil), values, stats, programming pillars.
 - Contact: validated message form that writes to the admin inbox, plus email,
   phone and postal address.
@@ -38,7 +42,9 @@ iradio-corporation/
 
 **Flutter app** (`flutter_app/`)
 
-- Same brand, same pages: home, catalog, about, contact, admin.
+- Same brand, same pages: home, catalog, Live TV, about, contact, admin.
+- Live TV screen plays the i Radio 99.9 channel in a WebView (live + latest uploads),
+  with a video button on the player bar so audio and video run together.
 - Live playback with `just_audio` and a sticky mini player.
 - Admin sign in, channel management (create / edit / delete) and inbox.
 
@@ -88,6 +94,20 @@ fallback value is only meant for local development.
 | `PATCH` | `/api/admin/messages/:id` | admin | mark read / unread |
 | `DELETE` | `/api/admin/messages/:id` | admin | delete message |
 | `GET` | `/api/admin/stats` | admin | dashboard counters |
+
+### Live video
+
+The video channel is configured in one place, `web/assets/js/app.js`:
+
+```js
+const YT = { channelId: 'UCKkEbFWz52FVJZuJpU1l2OQ', handle: '@iradio99.9', channelUrl: '...' };
+```
+
+`ytEmbedSrc()` turns any video reference into an embed URL and defaults to
+`https://www.youtube.com/embed/live_stream?channel=<channelId>`, so the site always
+plays whatever i Radio 99.9 is broadcasting. When the channel is offline YouTube
+shows the offline player; the latest-uploads tab plays the newest videos instead.
+The Flutter app uses the same channel id in `flutter_app/lib/screens/live_tv_screen.dart`.
 
 Data lives in `server/data/db.json` — plain JSON, easy to back up, no database
 server to run. Passwords are stored as scrypt hashes with a per-user salt.

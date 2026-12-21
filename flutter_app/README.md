@@ -1,7 +1,8 @@
 # iRadio Corporation — Flutter client
 
-Same design and features as the website: home, catalog with live playback, about,
-contact and the admin area (sign in, channel CRUD, contact inbox).
+Same design and features as the website: home, catalog with live playback, Live TV
+(the i Radio 99.9 YouTube channel), about, contact and the admin area (sign in,
+channel CRUD, contact inbox).
 
 ## Run it
 
@@ -39,6 +40,19 @@ lib/
 ├── widgets/mini_player.dart   sticky now-playing bar
 └── screens/                   home, catalog, about, contact, admin
 ```
+
+## Live TV
+
+`lib/screens/live_tv_screen.dart` embeds the i Radio 99.9 channel with
+`webview_flutter`:
+
+- `Live stream` -> `https://www.youtube.com/embed/live_stream?channel=UCKkEbFWz52FVJZuJpU1l2OQ`
+- `Latest uploads` -> the channel's uploads playlist (`videoseries?list=UU...`)
+
+Open it from the Live TV icon in the app bar, the home page card, or the video
+button on the player bar. On Flutter web (where `webview_flutter` has no
+implementation) the screen shows a poster that opens the channel in the browser
+via `url_launcher`.
 
 ## Android release
 

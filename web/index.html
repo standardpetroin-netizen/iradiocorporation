@@ -29,6 +29,7 @@
       <a data-nav="index" href="index.html">Home</a>
       <a data-nav="about" href="about.html">About</a>
       <a data-nav="catalog" href="catalog.html">Catalog</a>
+      <a data-nav="live" href="live.html">Live TV</a>
       <a data-nav="contact" href="contact.html">Contact</a>
     </nav>
     <div class="nav-actions">
@@ -45,6 +46,7 @@
     <a data-nav="index" href="index.html">Home</a>
     <a data-nav="about" href="about.html">About</a>
     <a data-nav="catalog" href="catalog.html">Catalog</a>
+    <a data-nav="live" href="live.html">Live TV</a>
     <a data-nav="contact" href="contact.html">Contact</a>
     <a data-nav="admin" href="admin.html">Admin</a>
   </div>
@@ -92,6 +94,31 @@
       <div class="center" style="margin-top:36px">
         <a class="btn btn-outline" href="catalog.html">Browse all stations</a>
       </div>
+    </div>
+  </section>
+
+  <!-- live tv: i Radio 99.9 -->
+  <section class="section">
+    <div class="container">
+      <div class="center" style="margin-bottom:30px">
+        <span class="eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 11 6-3v8l-6-3"/></svg>
+          Watch Live TV
+        </span>
+        <h2>i Radio 99.9 on Video</h2>
+        <p class="muted" style="max-width:660px;margin:0 auto">Our video channel streams live from the studio. Press play to watch here, or keep it open in the player while you listen to any station from the catalog.</p>
+      </div>
+      <div class="video-frame" id="homeLiveVideo" data-video-frame="live">
+        <button class="video-poster" type="button">
+          <span class="live-pill"><span class="live-dot"></span> Live video</span>
+          <span class="play-ring">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+          </span>
+          <strong>Watch i Radio 99.9</strong>
+          <span>Live stream from the i Radio 99.9 YouTube channel</span>
+        </button>
+      </div>
+      <p class="video-caption">Stream offline? <a href="https://www.youtube.com/@iradio99.9" target="_blank" rel="noopener">Open the channel on YouTube</a> · <a href="live.html">Full Live TV page</a></p>
     </div>
   </section>
 
@@ -226,6 +253,7 @@
           <li><a href="index.html">Home</a></li>
           <li><a href="about.html">About</a></li>
           <li><a href="catalog.html">Catalog</a></li>
+          <li><a href="live.html">Live TV</a></li>
           <li><a href="contact.html">Contact</a></li>
         </ul>
       </div>
@@ -277,12 +305,14 @@
   </div>
   <div class="player-expand">
     <div class="player-video"></div>
+    <p class="player-video-caption"></p>
     <p class="player-error"></p>
   </div>
 </div>
 
 <script src="assets/js/app.js"></script>
 <script src="assets/js/stations.js"></script>
+<script src="assets/js/video.js"></script>
 <script src="assets/js/home.js"></script>
 </body>
 </html>

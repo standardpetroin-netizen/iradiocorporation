@@ -35,7 +35,7 @@ const SEED_CHANNELS = [
   {
     name: 'DD News',
     stream_url: AIR_STREAM,
-    video_url: 'https://www.youtube.com/@DDNews/live',
+    video_url: 'https://www.youtube.com/@iradio99.9',
     genre: 'news',
     description: 'Doordarshan national news - headlines, debates and public information bulletins.',
     is_featured: true,
@@ -44,7 +44,7 @@ const SEED_CHANNELS = [
   {
     name: 'BBC World Service',
     stream_url: 'https://stream.live.vc.bbcmedia.co.uk/bbc_world_service',
-    video_url: 'https://www.youtube.com/@BBCNews/live',
+    video_url: 'https://www.youtube.com/@iradio99.9',
     genre: 'news',
     description: 'Global news, analysis and documentaries from the BBC newsroom in London.',
     is_featured: true,

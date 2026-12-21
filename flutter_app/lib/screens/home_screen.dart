@@ -13,11 +13,13 @@ class HomeScreen extends StatefulWidget {
     required this.api,
     required this.player,
     required this.onBrowse,
+    required this.onWatch,
   });
 
   final ApiClient api;
   final PlayerService player;
   final VoidCallback onBrowse;
+  final VoidCallback onWatch;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -111,7 +113,9 @@ class _HomeScreenState extends State<HomeScreen> {
               label: const Text('Browse all stations'),
             ),
           ),
-          const SizedBox(height: 34),
+          const SizedBox(height: 26),
+          _liveTvCard(),
+          const SizedBox(height: 26),
           _messageBanner(),
           const SizedBox(height: 34),
           const SectionHeading(
@@ -201,7 +205,97 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(color: Brand.inkSoft, fontSize: 14, height: 1.5),
           ),
           const SizedBox(height: 20),
-          GradientButton(label: 'Start Listening', icon: Icons.play_arrow_rounded, onPressed: widget.onBrowse),
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            alignment: WrapAlignment.center,
+            children: [
+              GradientButton(
+                label: 'Start Listening',
+                icon: Icons.play_arrow_rounded,
+                onPressed: widget.onBrowse,
+              ),
+              OutlinedButton.icon(
+                onPressed: widget.onWatch,
+                icon: const Icon(Icons.live_tv_rounded, size: 18),
+                label: const Text('Watch Live TV'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _liveTvCard() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: Brand.gradient,
+        boxShadow: [
+          BoxShadow(
+            color: Brand.pink.withOpacity(0.28),
+            blurRadius: 26,
+            offset: const Offset(0, 14),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: const Text(
+                  'LIVE VIDEO',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Watch i Radio 99.9 on video',
+            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Our studio video channel, streaming live while you listen to any station.',
+            style: TextStyle(color: Colors.white70, fontSize: 12.5, height: 1.45),
+          ),
+          const SizedBox(height: 14),
+          GestureDetector(
+            onTap: widget.onWatch,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.play_arrow_rounded, color: Brand.orange, size: 20),
+                  SizedBox(width: 8),
+                  Text(
+                    'Play live video',
+                    style: TextStyle(color: Brand.ink, fontWeight: FontWeight.w700, fontSize: 13.5),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );

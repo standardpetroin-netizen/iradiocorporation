@@ -8,6 +8,7 @@ import 'screens/admin_screen.dart';
 import 'screens/catalog_screen.dart';
 import 'screens/contact_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/live_tv_screen.dart';
 import 'services/player_service.dart';
 import 'theme.dart';
 import 'widgets/brand_widgets.dart';
@@ -128,6 +129,12 @@ class _AppShellState extends State<AppShell> {
     super.dispose();
   }
 
+  void _openLiveTv() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => LiveTvScreen(player: _player)),
+    );
+  }
+
   void _openAdmin() {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => AdminScreen(api: _api)),
@@ -137,7 +144,12 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(api: _api, player: _player, onBrowse: () => setState(() => _tab = 1)),
+      HomeScreen(
+        api: _api,
+        player: _player,
+        onBrowse: () => setState(() => _tab = 1),
+        onWatch: _openLiveTv,
+      ),
       CatalogScreen(api: _api, player: _player),
       const AboutScreen(),
       ContactScreen(api: _api),
@@ -162,6 +174,11 @@ class _AppShellState extends State<AppShell> {
           ],
         ),
         actions: [
+          IconButton(
+            onPressed: _openLiveTv,
+            tooltip: 'Live TV - i Radio 99.9',
+            icon: const Icon(Icons.live_tv_rounded),
+          ),
           IconButton(
             onPressed: _openAdmin,
             tooltip: 'Admin',
