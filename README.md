@@ -127,6 +127,25 @@ PORT=4000 node server.js        # put Nginx or Caddy in front for TLS
 Point `iradiocorporation.com` at the server, or host `web/` on any static host and
 set `window.IRADIO_API` (see `web/assets/js/app.js`) to the API origin.
 
+### Environment variables on the host
+
+The server seeds itself on first boot: if the database is empty it creates the
+admin account from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and loads the starter catalog.
+So a fresh deploy only needs these values, no shell command:
+
+| Variable | What to enter |
+| --- | --- |
+| `PORT` | leave empty — the host injects it (Render, Railway, Fly all do) |
+| `AUTH_SECRET` | a long random string (32+ bytes). Signs admin session tokens; changing it logs everyone out |
+| `ADMIN_EMAIL` | your own email — this is the admin panel login |
+| `ADMIN_PASSWORD` | a strong password, 12+ characters |
+
+Do not commit real values. `server/.env.example` lists them for local use.
+
+On hosts with an ephemeral filesystem (e.g. Render free), `data/db.json` is reset
+on each deploy and the admin is recreated from these variables. Attach a persistent
+disk and set `DATA_DIR` to it if channel edits and messages must survive deploys.
+
 ## Flutter app
 
 ```bash

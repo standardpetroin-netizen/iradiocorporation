@@ -24,6 +24,7 @@ const path = require('path');
 const crypto = require('crypto');
 const express = require('express');
 const db = require('./db');
+const { seedDefaults } = require('./seed-data');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -292,6 +293,16 @@ app.get('*', (req, res, next) => {
 });
 
 app.use((req, res) => res.status(404).json({ message: 'Not found' }));
+
+// First boot on a fresh host: create the admin from ADMIN_EMAIL / ADMIN_PASSWORD
+// and load the starter catalog, so deployment needs no extra command.
+try {
+  const seeded = seedDefaults();
+  if (seeded.adminCreated) console.log(`[seed] admin created: ${seeded.adminEmail}`);
+  if (seeded.channelsAdded) console.log(`[seed] channels added: ${seeded.channelsAdded}`);
+} catch (err) {
+  console.error('[seed] could not prepare starter data:', err.message);
+}
 
 app.listen(PORT, () => {
   const store = db.read();
