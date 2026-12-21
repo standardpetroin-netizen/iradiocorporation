@@ -1,0 +1,146 @@
+# iRadio Corporation
+
+Website, admin panel and Flutter app for **iRadio Corporation** — a community radio
+platform that streams live stations to listeners anywhere.
+
+Built to match the live site at [iradiocorporation.com](https://iradiocorporation.com):
+same pages, same features, same brand (broadcast orange → magenta gradients) and the
+attached radio logo.
+
+```
+iradio-corporation/
+├── server/        Node + Express API, admin auth, JSON storage, serves the website
+├── web/           Static website + admin panel (no build step, plain HTML/CSS/JS)
+└── flutter_app/   Flutter client (Android / iOS / web) with the same design
+```
+
+## Features
+
+**Public website** (`web/`)
+
+- Home: branded hero, animated counters, "Live Right Now" featured stations,
+  rotating society slogans (🌱 Save Tree / ⚡ Save Energy / 🇮🇳 Save Power of Nation),
+  Who We Are, What We Offer, stats, testimonial, call to action.
+- Catalog: every station with live playback, search, genre filters, sorting,
+  sticky audio player with volume, expandable video panel for YouTube/HLS streams.
+- About: founder story (Narhari Patil), values, stats, programming pillars.
+- Contact: validated message form that writes to the admin inbox, plus email,
+  phone and postal address.
+- Fully responsive, works on phones, tablets and desktop.
+
+**Admin panel** (`web/admin.html`)
+
+- Email + password sign in with a signed session token (12 hour expiry).
+- Dashboard counters: channels, active, featured, unread messages.
+- Channel CRUD: add, edit, delete, toggle active / featured, logo URL,
+  optional video stream URL, genre.
+- Contact inbox: read / unread, delete, mailto link to reply.
+
+**Flutter app** (`flutter_app/`)
+
+- Same brand, same pages: home, catalog, about, contact, admin.
+- Live playback with `just_audio` and a sticky mini player.
+- Admin sign in, channel management (create / edit / delete) and inbox.
+
+## Quick start (website + API)
+
+```bash
+cd server
+npm install
+npm run seed      # creates the admin user + a starter channel catalog
+npm start         # http://localhost:4000
+```
+
+Then open <http://localhost:4000>. The API serves the `web/` folder, so the site
+and the API share one origin — no CORS setup needed.
+
+**Admin login** (change it after first sign in):
+
+```
+admin@iradiocorporation.com
+iRadio@2026
+```
+
+Set your own values with environment variables before seeding:
+
+```bash
+ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='a-strong-password' AUTH_SECRET='long-random-string' npm run seed
+```
+
+`AUTH_SECRET` signs admin session tokens. Always set it in production; the
+fallback value is only meant for local development.
+
+## API
+
+| Method | Path | Auth | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/login` | – | sign in, returns `{ token, user }` |
+| `GET` | `/api/auth/me` | admin | current admin |
+| `GET` | `/api/radio/channels` | – | active channels (`?genre=`, `?q=`) |
+| `GET` | `/api/radio/featured` | – | featured channels |
+| `GET` | `/api/radio/genres` | – | supported genres |
+| `POST` | `/api/contact` | – | contact form submission |
+| `GET` | `/api/admin/channels` | admin | all channels |
+| `POST` | `/api/admin/channels` | admin | create channel |
+| `PUT` | `/api/admin/channels/:id` | admin | update channel |
+| `DELETE` | `/api/admin/channels/:id` | admin | delete channel |
+| `GET` | `/api/admin/messages` | admin | contact inbox |
+| `PATCH` | `/api/admin/messages/:id` | admin | mark read / unread |
+| `DELETE` | `/api/admin/messages/:id` | admin | delete message |
+| `GET` | `/api/admin/stats` | admin | dashboard counters |
+
+Data lives in `server/data/db.json` — plain JSON, easy to back up, no database
+server to run. Passwords are stored as scrypt hashes with a per-user salt.
+
+## Deploying
+
+Any Node host works (Render, Railway, Fly.io, a VPS). Example for a VPS:
+
+```bash
+git clone https://github.com/standardpetroin-netizen/iradiocorporation.git
+cd iradiocorporation/server
+npm install --omit=dev
+ADMIN_EMAIL=... ADMIN_PASSWORD=... AUTH_SECRET=... npm run seed
+PORT=4000 node server.js        # put Nginx or Caddy in front for TLS
+```
+
+Point `iradiocorporation.com` at the server, or host `web/` on any static host and
+set `window.IRADIO_API` (see `web/assets/js/app.js`) to the API origin.
+
+## Flutter app
+
+```bash
+cd flutter_app
+flutter create .                 # generates android/ ios/ platform folders once
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000/api     # Android emulator
+```
+
+Use `--dart-define=API_BASE_URL=https://your-server/api` for a real device or a
+release build. Android release builds need the internet permission in
+`android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.INTERNET"/>
+```
+
+App icon: `flutter_app/assets/images/app_icon.png` (square crop of the logo).
+
+## Brand assets
+
+| File | Use |
+| --- | --- |
+| `web/assets/img/logo.jpg` | original logo artwork |
+| `web/assets/img/logo-icon.png` | square crop for the hero / app icon |
+| `web/assets/img/icon-192.png`, `icon-512.png`, `icon-32.png` | favicons, PWA icons |
+| `flutter_app/assets/images/logo.jpg` | logo inside the app |
+
+Brand colours: orange `#F97316`, magenta `#EC4899`, violet `#7C3AED`, ink `#0F172A`.
+
+## Notes
+
+- Seed channels point at public streams (All India Radio, BBC World Service,
+  NPR, Radio Paradise). Some broadcasters geo-block or rotate URLs; swap any
+  station from the admin panel if a stream stops.
+- The contact form stores messages in `db.json`. Hook it to email or a CRM by
+  editing the `POST /api/contact` handler in `server/server.js`.

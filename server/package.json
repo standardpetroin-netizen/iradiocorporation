@@ -1,0 +1,19 @@
+{
+  "name": "iradio-corporation-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "iRadio Corporation API - radio channel catalog, contact inbox and admin panel",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node seed.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

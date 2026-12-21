@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | iRadio Corporation</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><img src="assets/img/icon-192.png" alt="iRadio Corporation"></span>
+      <span class="brand-name">iRadio <span>Corporation</span></span>
+    </a>
+    <nav class="nav-links">
+      <a data-nav="index" href="index.html">Home</a>
+      <a data-nav="about" href="about.html">About</a>
+      <a data-nav="catalog" href="catalog.html">Catalog</a>
+      <a data-nav="contact" href="contact.html">Contact</a>
+      <a data-nav="admin" href="admin.html">Admin</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn btn-outline btn-sm" id="logoutBtn" style="display:none">Sign out</button>
+      <a class="btn btn-primary btn-sm" href="catalog.html">Listen Live</a>
+    </div>
+  </div>
+</header>
+
+<!-- ------------------------------------------------------------- login view -->
+<main id="loginView" style="min-height:calc(100vh - 76px);display:grid;place-items:center;padding:48px 20px;background:radial-gradient(900px 500px at 50% 0%,#fff7ed,#ffffff 60%,#fdf2f8)">
+  <div class="form-card" style="width:min(440px,100%)">
+    <div class="center" style="margin-bottom:26px">
+      <div class="hero-logo" style="width:78px;height:78px;border-radius:24px;margin-bottom:18px">
+        <img src="assets/img/logo-icon.png" alt="">
+      </div>
+      <h1 style="font-size:1.7rem;margin-bottom:6px">Admin sign in</h1>
+      <p class="muted" style="font-size:.92rem;margin:0">Manage channels and the contact inbox.</p>
+    </div>
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" placeholder="admin@iradiocorporation.com" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%" id="loginSubmit">Login</button>
+      <p class="muted" style="font-size:.8rem;margin:16px 0 0;text-align:center">
+        Demo credentials from <code>server/.env.example</code>: admin@iradiocorporation.com / iRadio@2026
+      </p>
+    </form>
+  </div>
+</main>
+
+<!-- --------------------------------------------------------- dashboard view -->
+<main id="dashboardView" class="admin-shell" style="display:none">
+  <div class="container">
+    <div class="admin-head">
+      <div class="admin-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        <div>
+          <h1 style="font-size:1.6rem;margin:0">Admin Dashboard</h1>
+          <p class="muted" style="margin:0;font-size:.88rem" id="whoami">Signed in</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" id="refreshBtn">Refresh</button>
+        <button class="btn btn-primary btn-sm" id="addChannelBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Add New Channel
+        </button>
+      </div>
+    </div>
+
+    <div class="admin-cards" id="statCards">
+      <div class="admin-card"><span>Channels</span><strong id="statChannels">–</strong></div>
+      <div class="admin-card"><span>Active</span><strong id="statActive">–</strong></div>
+      <div class="admin-card"><span>Featured</span><strong id="statFeatured">–</strong></div>
+      <div class="admin-card"><span>Unread messages</span><strong id="statUnread">–</strong></div>
+    </div>
+
+    <section class="panel" style="margin-bottom:28px">
+      <div class="panel-head">
+        <h2>Radio channels</h2>
+        <span class="muted" style="font-size:.85rem" id="channelCount"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Station</th>
+              <th>Genre</th>
+              <th>Flags</th>
+              <th>Added</th>
+              <th style="text-align:right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="channelRows">
+            <tr><td colspan="5" class="muted" style="padding:28px 24px">Loading channels…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Contact inbox</h2>
+        <span class="muted" style="font-size:.85rem" id="messageCount"></span>
+      </div>
+      <div id="messageList">
+        <p class="muted" style="padding:28px 24px">Loading messages…</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ---------------------------------------------------------- channel modal -->
+<div class="modal-backdrop" id="channelModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2 id="modalTitle">Add New Radio Channel</h2>
+        <p class="modal-sub" id="modalSub">Fill in the details below to add a new radio station to iRadio.</p>
+      </div>
+      <button class="icon-btn" id="modalClose" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <form id="channelForm" novalidate>
+      <input type="hidden" name="id">
+      <div class="field" data-field="name">
+        <label for="fName">Radio name *</label>
+        <input id="fName" name="name" type="text" placeholder="e.g. AIR Vividh Bharati">
+        <div class="hint">This name is visible to listeners in the catalog.</div>
+        <div class="error"></div>
+      </div>
+      <div class="field" data-field="stream_url">
+        <label for="fStream">Audio stream URL *</label>
+        <input id="fStream" name="stream_url" type="url" placeholder="https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8">
+        <div class="hint">MP3 / AAC / HLS stream URL.</div>
+        <div class="error"></div>
+      </div>
+      <div class="field" data-field="video_url">
+        <label for="fVideo">Video stream URL (optional)</label>
+        <input id="fVideo" name="video_url" type="url" placeholder="https://www.youtube.com/@DDNews/live">
+        <div class="hint">Optional live video (YouTube live or HLS).</div>
+      </div>
+      <div class="form-row">
+        <div class="field" data-field="genre">
+          <label for="fGenre">Genre *</label>
+          <select id="fGenre" name="genre">
+            <option value="">Select genre</option>
+            <option value="music">Music</option>
+            <option value="news">News</option>
+            <option value="talk_shows">Talk Shows</option>
+            <option value="sports">Sports</option>
+            <option value="jazz">Jazz</option>
+            <option value="rock">Rock</option>
+            <option value="classical">Classical</option>
+            <option value="electronic">Electronic</option>
+          </select>
+          <div class="error"></div>
+        </div>
+        <div class="field" data-field="logo_url">
+          <label for="fLogo">Logo URL (optional)</label>
+          <input id="fLogo" name="logo_url" type="url" placeholder="https://.../logo.png">
+        </div>
+      </div>
+      <div class="field">
+        <label for="fDescription">Short description</label>
+        <textarea id="fDescription" name="description" rows="3" placeholder="What listeners hear on this station"></textarea>
+      </div>
+      <div style="display:flex;gap:24px;margin:6px 0 24px;flex-wrap:wrap">
+        <label class="checkbox"><input type="checkbox" name="is_active" checked> Active (visible in catalog)</label>
+        <label class="checkbox"><input type="checkbox" name="is_featured"> Featured on home page</label>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-outline" type="button" id="modalCancel">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="channelSubmit">Save Channel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- --------------------------------------------------------- confirm modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:420px">
+    <h2 style="font-size:1.25rem" id="confirmTitle">Delete channel?</h2>
+    <p class="muted" id="confirmText" style="font-size:.92rem">This action cannot be undone.</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:22px">
+      <button class="btn btn-outline" type="button" id="confirmCancel">Cancel</button>
+      <button class="btn btn-danger" type="button" id="confirmOk">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
