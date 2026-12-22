@@ -79,7 +79,6 @@ jobs:
         working-directory: flutter_app
         run: |
           flutter pub get
-          cd ios && pod install
 
       - name: Build iOS (no code signing)
         working-directory: flutter_app

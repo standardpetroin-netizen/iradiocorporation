@@ -217,10 +217,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             _tagline,
             textAlign: TextAlign.center,
-            style: TextStyle(color: Brand.inkSoft, fontSize: 14, height: 1.5),
+            style: const TextStyle(color: Brand.inkSoft, fontSize: 14, height: 1.5),
           ),
           const SizedBox(height: 20),
           Wrap(
