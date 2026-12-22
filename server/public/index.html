@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iRadio Corporation | Radio that reaches every community</title>
+<meta name="description" content="iRadio Corporation brings information, education and entertainment to communities with limited access to traditional media. Listen live to news, music, talk shows and sports radio.">
+<link rel="icon" href="assets/img/icon-32.png">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- preloader -->
+<div id="preloader">
+  <div class="slogan tree">🌱 Save Tree</div>
+</div>
+
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"><img src="assets/img/icon-192.png" alt="iRadio Corporation"></span>
+      <span class="brand-name">iRadio <span>Corporation</span></span>
+    </a>
+    <nav class="nav-links">
+      <a data-nav="index" href="index.html">Home</a>
+      <a data-nav="about" href="about.html">About</a>
+      <a data-nav="catalog" href="catalog.html">Catalog</a>
+      <a data-nav="live" href="live.html">Live TV</a>
+      <a data-nav="contact" href="contact.html">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-primary btn-sm" href="catalog.html">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+        Listen Live
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="container mobile-menu">
+    <a data-nav="index" href="index.html">Home</a>
+    <a data-nav="about" href="about.html">About</a>
+    <a data-nav="catalog" href="catalog.html">Catalog</a>
+    <a data-nav="live" href="live.html">Live TV</a>
+    <a data-nav="contact" href="contact.html">Contact</a>
+    <a data-nav="admin" href="admin.html">Admin</a>
+  </div>
+</header>
+
+<main>
+  <!-- hero -->
+  <section class="hero">
+    <div class="hero-blob one"></div>
+    <div class="hero-blob two"></div>
+    <div class="container hero-inner">
+      <div class="hero-logo"><img src="assets/img/logo-icon.png" alt="iRadio Corporation logo"></div>
+      <h1>iRadio <span class="gradient-text">Corporation</span></h1>
+      <p class="lead">Empowering communities through meaningful communication, education, and accessible radio services across the nation.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="catalog.html">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+          Start Listening
+        </a>
+        <a class="btn btn-outline" href="about.html">Our Story</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong class="gradient-text" data-count="100" data-suffix="+">100+</strong><span>Programs Broadcasted</span></div>
+        <div class="hero-stat"><strong class="gradient-text" data-count="50" data-suffix="K+">50K+</strong><span>Listeners Impacted</span></div>
+        <div class="hero-stat"><strong class="gradient-text">24/7</strong><span>Availability</span></div>
+        <div class="hero-stat"><strong class="gradient-text" data-count="10" data-suffix="+">10+</strong><span>Social Initiatives</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- live now -->
+  <section class="section-tight bg-soft">
+    <div class="container">
+      <div class="center">
+        <span class="eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 18.4a9 9 0 0 0 0-12.8"/></svg>
+          On Air Now
+        </span>
+        <h2>Live Right Now</h2>
+        <p class="muted" style="max-width:620px;margin:0 auto 34px">Featured stations from the iRadio catalog. Press play and the stream starts instantly, on desktop or mobile.</p>
+      </div>
+      <div class="station-grid" id="featuredStations">
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+      <div class="center" style="margin-top:36px">
+        <a class="btn btn-outline" href="catalog.html">Browse all stations</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- live tv: i Radio 99.9 -->
+  <section class="section">
+    <div class="container">
+      <div class="center" style="margin-bottom:30px">
+        <span class="eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 11 6-3v8l-6-3"/></svg>
+          Watch Live TV
+        </span>
+        <h2>i Radio 99.9 on Video</h2>
+        <p class="muted" style="max-width:660px;margin:0 auto">Our video channel streams live from the studio. Press play to watch here, or keep it open in the player while you listen to any station from the catalog.</p>
+      </div>
+      <div class="video-frame" id="homeLiveVideo" data-video-frame="live">
+        <button class="video-poster" type="button">
+          <span class="live-pill"><span class="live-dot"></span> Live video</span>
+          <span class="play-ring">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+          </span>
+          <strong>Watch i Radio 99.9</strong>
+          <span>Live stream from the i Radio 99.9 YouTube channel</span>
+        </button>
+      </div>
+      <p class="video-caption">Stream offline? <a href="https://www.youtube.com/@iradio99.9" target="_blank" rel="noopener">Open the channel on YouTube</a> · <a href="live.html">Full Live TV page</a></p>
+    </div>
+  </section>
+
+  <!-- message to society -->
+  <section class="section">
+    <div class="container">
+      <div class="center" style="margin-bottom:34px">
+        <h2>Our Message to Society</h2>
+        <p class="muted">Small actions today create a powerful nation tomorrow</p>
+      </div>
+      <div class="slogan-stage" id="sloganStage">
+        <div class="slogan tree">🌱 Save Tree</div>
+      </div>
+      <div class="slogan-dots" id="sloganDots"></div>
+    </div>
+  </section>
+
+  <!-- who we are -->
+  <section class="section bg-muted">
+    <div class="container-narrow center">
+      <h2>Who We Are</h2>
+      <p class="lead">I Radio Corporation, founded by <strong>Narhari Patil</strong>, is committed to bringing information, education and entertainment to communities that have limited access to traditional media.</p>
+    </div>
+    <div class="container grid grid-3" style="margin-top:48px">
+      <article class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        </div>
+        <h3>High Quality Broadcasting</h3>
+        <p>Clear, reliable and meaningful radio programs for listeners across all communities.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>
+        </div>
+        <h3>Nationwide Reach</h3>
+        <p>Connecting rural and urban communities through accessible communication.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </div>
+        <h3>Always Accessible</h3>
+        <p>Our platform is available anytime, anywhere for easy listening.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- what we offer -->
+  <section class="section">
+    <div class="container">
+      <div class="center" style="margin-bottom:40px">
+        <h2>What We Offer</h2>
+        <p class="muted" style="max-width:620px;margin:0 auto">Programs built around the people who need them most: information, culture and a platform for local voices.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card card-gradient center">
+          <div class="card-icon" style="margin-inline:auto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1"/><circle cx="10" cy="7" r="3"/><path d="M21 20v-1a4 4 0 0 0-3-3.87"/></svg>
+          </div>
+          <h3>Community Programs</h3>
+          <p>Educational, awareness and social development programs.</p>
+        </article>
+        <article class="card card-gradient center">
+          <div class="card-icon" style="margin-inline:auto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </div>
+          <h3>Public Voice Platform</h3>
+          <p>Giving people a platform to share ideas and concerns.</p>
+        </article>
+        <article class="card card-gradient center">
+          <div class="card-icon" style="margin-inline:auto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.4-7-10a7 7 0 0 1 14 0c0 5.6-7 10-7 10Z"/><circle cx="12" cy="11" r="2.5"/></svg>
+          </div>
+          <h3>Social Impact</h3>
+          <p>Dedicated to empowering underserved communities.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- stats -->
+  <section class="section-tight bg-muted">
+    <div class="container stat-strip">
+      <div class="stat"><strong>100+</strong><span>Programs Broadcasted</span></div>
+      <div class="stat"><strong>50K+</strong><span>Listeners Impacted</span></div>
+      <div class="stat"><strong>24/7</strong><span>Availability</span></div>
+      <div class="stat"><strong>10+</strong><span>Social Initiatives</span></div>
+    </div>
+  </section>
+
+  <!-- testimonial -->
+  <section class="section center">
+    <div class="container-narrow">
+      <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" style="color:var(--orange-500);margin:0 auto 18px"><path d="M7 7h4v4a4 4 0 0 1-4 4v3a7 7 0 0 0 7-7V4H7Zm10 0h4v4a4 4 0 0 1-4 4v3a7 7 0 0 0 7-7V4h-7Z"/></svg>
+      <p class="lead italic">“I Radio Corporation has become a powerful voice for our community. Their programs truly educate and inspire.”</p>
+      <p style="font-weight:700;margin:0">Community Listener</p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section">
+    <div class="container">
+      <div class="band">
+        <h2>Join the Movement</h2>
+        <p>Be part of a platform that believes communication is a right, not a privilege.</p>
+        <a class="btn btn-light" href="catalog.html">Explore Channels</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <span class="brand-mark"><img src="assets/img/icon-192.png" alt=""></span>
+          <strong>iRadio Corporation</strong>
+        </div>
+        <p style="font-size:.92rem">Listen to your favourite radio channels anytime, anywhere.</p>
+        <div class="socials">
+          <a href="https://facebook.com" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v6h3v-6h3l1-3h-4v-2c0-.6.4-1 1-1Z"/></svg></a>
+          <a href="https://instagram.com" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="https://twitter.com" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 3h3l-6.6 7.6L21.8 21h-5.3l-4.1-5.4L7.6 21H4.5l7-8L2.5 3h5.4l3.8 5 5.8-5Z"/></svg></a>
+          <a href="https://youtube.com" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2c-.2-.9-.9-1.6-1.8-1.8C18 5 12 5 12 5s-6 0-7.8.4c-.9.2-1.6.9-1.8 1.8C2 9 2 12 2 12s0 3 .4 4.8c.2.9.9 1.6 1.8 1.8C6 19 12 19 12 19s6 0 7.8-.4c.9-.2 1.6-.9 1.8-1.8.4-1.8.4-4.8.4-4.8s0-3-.4-4.8ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h3>Quick Links</h3>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="catalog.html">Catalog</a></li>
+          <li><a href="live.html">Live TV</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Legal</h3>
+        <ul class="footer-links">
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="admin.html">Admin Login</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Contact</h3>
+        <ul class="footer-links">
+          <li><a href="mailto:narharipatil1969@gmail.com">narharipatil1969@gmail.com</a></li>
+          <li><a href="tel:+917709979585">+91 7709979585</a></li>
+          <li>Padal, Panhala, Kolhapur 416205</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> iRadio Corporation. All rights reserved.</span>
+      <span>www.iRadiocorporation.com</span>
+    </div>
+  </div>
+</footer>
+
+<!-- audio player -->
+<div class="player" role="region" aria-label="Radio player">
+  <div class="player-main">
+    <div class="player-logo"></div>
+    <div class="player-info">
+      <div class="player-name">Select a station</div>
+      <div class="player-sub"><span class="live-dot"></span>Live stream</div>
+    </div>
+    <button class="player-btn primary js-player-toggle" aria-label="Play or pause">
+      <span class="js-play-icon"></span>
+    </button>
+    <div class="volume">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M11 5 6 9H3v6h3l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7M18 6a8 8 0 0 1 0 12" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      <input class="js-player-volume" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Volume">
+    </div>
+    <button class="player-btn js-player-expand" aria-label="Show video">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></svg>
+    </button>
+    <button class="player-btn js-player-close" aria-label="Close player">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="player-expand">
+    <div class="player-video"></div>
+    <p class="player-video-caption"></p>
+    <p class="player-error"></p>
+  </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/stations.js"></script>
+<script src="assets/js/video.js"></script>
+<script src="assets/js/home.js"></script>
+</body>
+</html>

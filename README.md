@@ -158,6 +158,19 @@ which serves the website, the admin panel and `/api/*` from the same URL. A
 `render.yaml` blueprint is included, so Render can create the service and the
 `AUTH_SECRET` automatically.
 
+### Only the `server/` folder is deployed?
+
+That works too. `server/public/` holds a copy of the website, and the server looks
+for the site in this order: `WEB_DIR` env → `../web` → `server/public`.
+
+After editing anything in `web/`, refresh the copy and redeploy:
+
+```bash
+npm run sync-web        # web/ -> server/public/
+```
+
+(`npm install` in the repository root also runs it.)
+
 ### "Not found" in the browser
 
 If the page shows `{"message":"Not found"}` or a bare 404:

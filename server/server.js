@@ -283,15 +283,32 @@ app.get('/api/admin/stats', requireAdmin, (_req, res) => {
 
 /* ------------------------------------------------------------------- web */
 
-const WEB_DIR = path.join(__dirname, '..', 'web');
+/* The website can live next to the server (../web) or inside it (server/public),
+   so a host that deploys only the server/ folder still serves the full site. */
+function resolveWebDir() {
+  const candidates = [
+    process.env.WEB_DIR,
+    path.join(__dirname, '..', 'web'),
+    path.join(__dirname, 'public'),
+    path.join(__dirname, 'web'),
+  ].filter(Boolean);
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, 'index.html'))) return dir;
+  }
+  return path.join(__dirname, 'public');
+}
+
+const WEB_DIR = resolveWebDir();
 const WEB_AVAILABLE = fs.existsSync(path.join(WEB_DIR, 'index.html'));
 
 if (!WEB_AVAILABLE) {
   console.warn(
-    `[web] website folder not found at ${WEB_DIR}.\n` +
-      '      Deploy the whole repository (host "Root Directory" must stay empty),\n' +
-      '      not just the server/ folder. The API keeps working meanwhile.'
+    `[web] website folder not found (looked in ../web and server/public).\n` +
+      '      Run "npm run sync-web" from the repository root to copy web/ into\n' +
+      '      server/public, then redeploy. The API keeps working meanwhile.'
   );
+} else {
+  console.log(`  website: ${WEB_DIR}`);
 }
 
 // Friendly page shown when the website files were not uploaded with the API.
@@ -302,9 +319,10 @@ main{max-width:620px;background:rgba(0,0,0,.35);padding:36px;border-radius:28px;
 h1{margin:0 0 12px;font-size:1.6rem}code{background:rgba(255,255,255,.18);padding:2px 6px;border-radius:6px}
 li{margin:6px 0;line-height:1.5}</style></head><body><main>
 <h1>API is running, website files are missing</h1>
-<p>The Node server started correctly but could not find the <code>web/</code> folder next to it.</p>
-<p>On your host, clear the <b>Root Directory</b> setting so the whole repository is
-deployed, then redeploy. The API endpoints under <code>/api/</code> already work.</p>
+<p>The Node server started correctly but could not find the website files (looked for <code>web/</code> next to the server and <code>server/public/</code> inside it).</p>
+<p>Run <code>npm run sync-web</code> in the repository root and redeploy, or clear the host's
+<b>Root Directory</b> setting so the whole repository is deployed. The API endpoints
+under <code>/api/</code> already work.</p>
 <ul><li><code>/api/radio/channels</code> - catalog JSON</li>
 <li><code>/api/auth/login</code> - admin login</li></ul>
 </main></body></html>`;

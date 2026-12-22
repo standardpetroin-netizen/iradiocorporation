@@ -4,10 +4,11 @@
   "private": true,
   "description": "iRadio Corporation website, admin panel and API (deploy this repository as one service)",
   "scripts": {
-    "postinstall": "npm --prefix server install --no-audit --no-fund",
+    "postinstall": "npm --prefix server install --no-audit --no-fund && node scripts/sync-web.js",
     "start": "node server/server.js",
     "seed": "node server/seed.js",
-    "dev": "node --watch server/server.js"
+    "dev": "node --watch server/server.js",
+    "sync-web": "node scripts/sync-web.js"
   },
   "engines": {
     "node": ">=18"
