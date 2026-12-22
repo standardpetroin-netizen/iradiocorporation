@@ -164,14 +164,31 @@
     channelId: 'UCKkEbFWz52FVJZuJpU1l2OQ',
     handle: '@iradio99.9',
     channelUrl: 'https://www.youtube.com/@iradio99.9',
+    uploadsPlaylistId: 'UUKkEbFWz52FVJZuJpU1l2OQ',
   };
+
+  function ytPlaylistId() {
+    return YT.uploadsPlaylistId || `UU${String(YT.channelId).slice(2)}`;
+  }
+
+  function ytApplyConfig(config) {
+    if (!config) return;
+    if (config.channelId) YT.channelId = config.channelId;
+    if (config.handle) YT.handle = config.handle;
+    if (config.channelUrl) YT.channelUrl = config.channelUrl;
+    if (config.uploadsPlaylistId) YT.uploadsPlaylistId = config.uploadsPlaylistId;
+  }
 
   function ytIframe(kind = 'live', autoplay = false) {
     const src =
       kind === 'uploads'
-        ? `https://www.youtube.com/embed/videoseries?list=UU${YT.channelId.slice(2)}&rel=0&autoplay=${autoplay ? 1 : 0}`
+        ? `https://www.youtube.com/embed/videoseries?list=${ytPlaylistId()}&rel=0&autoplay=${autoplay ? 1 : 0}`
         : `https://www.youtube.com/embed/live_stream?channel=${YT.channelId}&rel=0&autoplay=${autoplay ? 1 : 0}`;
     return `<iframe src="${src}" title="i Radio 99.9 live video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
+  }
+
+  function ytUploadsEmbed(autoplay = false) {
+    return `https://www.youtube.com/embed/videoseries?list=${ytPlaylistId()}&rel=0&autoplay=${autoplay ? 1 : 0}`;
   }
 
   function ytVideoId(url) {
@@ -183,7 +200,9 @@
 
   /**
    * Turn any video reference into an embeddable URL.
-   * - empty, @handle, /channel/, /c/, /user/, live_stream -> i Radio 99.9 live stream
+   * - empty, @handle, /channel/, /c/, /user/ -> the channel's uploads playlist
+   *   (every video plays automatically, newest first)
+   * - an explicit live_stream link -> the live embed
    * - a normal YouTube video link -> that video
    * - anything else -> null (caller renders a plain <video> tag)
    */
@@ -306,11 +325,11 @@
           ? `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(ch.name)} live video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
           : ch.video_url
             ? `<video src="${escapeHtml(ch.video_url)}" controls playsinline style="width:100%;height:100%;object-fit:cover"></video>`
-            : ytIframe('live');
+            : ytIframe('uploads');
       }
       const videoCaption = bar.querySelector('.player-video-caption');
       if (videoCaption) {
-        videoCaption.innerHTML = `i Radio 99.9 · live video on YouTube <a href="${YT.channelUrl}" target="_blank" rel="noopener">open channel</a>`;
+        videoCaption.innerHTML = `${YT.handle} · videos from our channel <a href="${YT.channelUrl}" target="_blank" rel="noopener">open on YouTube</a>`;
       }
     }
 
@@ -334,6 +353,53 @@
     return { play, toggle, stop, init, subscribe, get state() { return { ...state }; } };
   })();
 
+
+  /* ------------------------------------------------- editable site settings */
+  const siteReady = (async () => {
+    try {
+      const res = await fetch(`${API}/site`, { headers: { accept: 'application/json' } });
+      if (!res.ok) throw new Error('site settings unavailable');
+      const site = await res.json();
+      ytApplyConfig(site.youtube);
+      applySite(site);
+      document.dispatchEvent(new CustomEvent('iradio:site', { detail: site }));
+      return site;
+    } catch (err) {
+      return null;
+    }
+  })();
+
+  function applySite(site) {
+    if (!site) return;
+    document.querySelectorAll('[data-site]').forEach((el) => {
+      const value = site[el.dataset.site];
+      if (typeof value === 'string' && value) el.textContent = value;
+    });
+    document.querySelectorAll('[data-site-href]').forEach((el) => {
+      const field = el.dataset.siteHref;
+      let value = site[field];
+      if (typeof value !== 'string' || !value) return;
+      if (field === 'email') value = `mailto:${value}`;
+      if (field === 'phone') value = `tel:${value.replace(/[^+\d]/g, '')}`;
+      {
+        el.setAttribute('href', value);
+        if (value.startsWith('http')) {
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener');
+        }
+      }
+    });
+    document.querySelectorAll('[data-stat]').forEach((el) => {
+      const index = Number(el.dataset.stat);
+      const stat = (site.stats || [])[index];
+      if (!stat) return;
+      const valueEl = el.querySelector('[data-stat-value]');
+      const labelEl = el.querySelector('[data-stat-label]');
+      if (valueEl && stat.value) valueEl.textContent = stat.value;
+      if (labelEl && stat.label) labelEl.textContent = stat.label;
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     initNav();
     Player.init();
@@ -341,6 +407,6 @@
 
   window.IRadio = {
     api, toast, escapeHtml, initials, genreLabel, formatDate, Player, initPreloader, GENRE_LABELS,
-    YT, ytIframe, ytVideoId, ytEmbedSrc,
+    YT, ytIframe, ytVideoId, ytEmbedSrc, ytUploadsEmbed, ytPlaylistId, siteReady, applySite,
   };
 })();

@@ -158,6 +158,23 @@ which serves the website, the admin panel and `/api/*` from the same URL. A
 `render.yaml` blueprint is included, so Render can create the service and the
 `AUTH_SECRET` automatically.
 
+
+### Video from the YouTube channel
+
+The player embeds the channel's **uploads playlist** (`videoseries?list=UU...`), so
+every video the channel publishes appears and plays automatically, newest first -
+nothing to update after an upload. `/api/youtube/live` checks whether the channel is
+broadcasting right now (cached 2 minutes); when it is, the Live TV page offers the
+live stream instead.
+
+### Site settings (admin)
+
+`Admin -> Site settings` edits the texts, contact details, social links, stats and the
+YouTube channel used by the site **and** the Flutter app. Values live in `db.settings`
+and are served publicly at `GET /api/site`; `PUT /api/admin/settings` saves them.
+The website applies them through `data-site`, `data-site-href` and `data-stat`
+attributes; the app reads the same endpoint.
+
 ### Only the `server/` folder is deployed?
 
 That works too. `server/public/` holds a copy of the website, and the server looks

@@ -26,6 +26,7 @@ const crypto = require('crypto');
 const express = require('express');
 const db = require('./db');
 const { seedDefaults } = require('./seed-data');
+const { getSettings, normalizeSettings, youtubeInfo } = require('./site-settings');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -122,6 +123,53 @@ function channelView(ch) {
     updatedAt: ch.updatedAt,
   };
 }
+
+app.get('/api/site', (_req, res) => {
+  const settings = getSettings(db.read());
+  res.json({ ...settings, youtube: youtubeInfo(settings), genres: GENRES });
+});
+
+/* Live check for the YouTube channel. Cached for two minutes; when YouTube is
+   unreachable we simply report live:false so the UI keeps playing uploads. */
+let liveCache = { at: 0, value: { live: false, videoId: null, checked: false } };
+
+async function detectLive(channelId) {
+  const url = `https://www.youtube.com/channel/${channelId}/live`;
+  const res = await fetch(url, {
+    headers: { 'user-agent': 'Mozilla/5.0 (compatible; iRadioCorporation/1.0)', 'accept-language': 'en' },
+    signal: AbortSignal.timeout(7000),
+  });
+  const html = await res.text();
+  const live = /"isLiveNow":true/.test(html) || /"hlsManifestUrl":"https?:/.test(html);
+  const idMatch = html.match(/"videoId":"([A-Za-z0-9_-]{11})"/);
+  return { live, videoId: live && idMatch ? idMatch[1] : null, checked: true };
+}
+
+app.get('/api/youtube/live', async (_req, res) => {
+  const settings = getSettings(db.read());
+  const { channelId } = youtubeInfo(settings);
+  if (Date.now() - liveCache.at < 120000) return res.json({ ...liveCache.value, channelId });
+  try {
+    const value = await detectLive(channelId);
+    liveCache = { at: Date.now(), value };
+    res.json({ ...value, channelId });
+  } catch (err) {
+    liveCache = { at: Date.now(), value: { live: false, videoId: null, checked: false } };
+    res.json({ ...liveCache.value, channelId });
+  }
+});
+
+app.put('/api/admin/settings', requireAdmin, (req, res) => {
+  const store = db.read();
+  const incoming = normalizeSettings(req.body || {});
+  if (incoming.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(incoming.email)) {
+    return res.status(400).json({ message: 'Please check the form.', errors: { email: 'Enter a valid email' } });
+  }
+  store.settings = { ...(store.settings || {}), ...incoming };
+  db.write(store);
+  const settings = getSettings(store);
+  res.json({ message: 'Settings saved', settings, youtube: youtubeInfo(settings) });
+});
 
 app.get('/api/radio/genres', (_req, res) => res.json(GENRES));
 

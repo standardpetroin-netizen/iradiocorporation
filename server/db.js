@@ -10,7 +10,7 @@ const crypto = require('crypto');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 
-const EMPTY = { users: [], channels: [], messages: [], meta: { createdAt: new Date().toISOString() } };
+const EMPTY = { users: [], channels: [], messages: [], settings: {}, meta: { createdAt: new Date().toISOString() } };
 
 let cache = null;
 

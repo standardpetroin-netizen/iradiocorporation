@@ -124,6 +124,53 @@
 </main>
 
 <!-- ---------------------------------------------------------- channel modal -->
+    <section class="panel" style="margin-top:28px">
+      <div class="panel-head">
+        <h2>Site settings</h2>
+        <span class="muted" style="font-size:.85rem">Texts, contact details and the YouTube channel shown on the site and in the app</span>
+      </div>
+      <form id="settingsForm" class="admin-form" novalidate>
+        <div class="field-grid">
+          <label class="field"><span>Site name</span><input name="siteName" type="text" placeholder="iRadio Corporation"></label>
+          <label class="field"><span>Founder</span><input name="founder" type="text" placeholder="Narhari Patil"></label>
+        </div>
+        <label class="field"><span>Tagline (footer)</span><input name="tagline" type="text" placeholder="Listen to your favourite radio channels anytime, anywhere."></label>
+        <label class="field"><span>Hero title</span><input name="heroTitle" type="text" placeholder="Empowering Communities Through The Power of Radio"></label>
+        <label class="field"><span>Hero subtitle</span><textarea name="heroSubtitle" rows="2" placeholder="Short intro under the title"></textarea></label>
+        <div class="field-grid">
+          <label class="field"><span>About heading</span><input name="aboutTitle" type="text" placeholder="Who We Are"></label>
+          <label class="field"><span>YouTube handle</span><input name="youtubeHandle" type="text" placeholder="@iradio99.9"></label>
+        </div>
+        <label class="field"><span>About text</span><textarea name="aboutText" rows="3" placeholder="Who you are and what you do"></textarea></label>
+        <div class="field-grid">
+          <label class="field"><span>Email</span><input name="email" type="email" placeholder="you@example.com"></label>
+          <label class="field"><span>Phone</span><input name="phone" type="tel" placeholder="+91 00000 00000"></label>
+        </div>
+        <label class="field"><span>Address</span><input name="address" type="text" placeholder="City, state, PIN"></label>
+        <div class="field-grid">
+          <label class="field"><span>Facebook</span><input name="facebook" type="url" placeholder="https://facebook.com/yourpage"></label>
+          <label class="field"><span>Instagram</span><input name="instagram" type="url" placeholder="https://instagram.com/yourpage"></label>
+          <label class="field"><span>Twitter / X</span><input name="twitter" type="url" placeholder="https://twitter.com/yourpage"></label>
+          <label class="field"><span>YouTube channel URL</span><input name="youtube" type="url" placeholder="https://www.youtube.com/@iradio99.9"></label>
+        </div>
+        <label class="field">
+          <span>YouTube channel ID (advanced)</span>
+          <input name="youtubeChannelId" type="text" placeholder="UCKkEbFWz52FVJZuJpU1l2OQ">
+          <small class="hint">Powers the video player on the site and in the app. Change it to show a different channel.</small>
+        </label>
+        <div class="field-grid stats-grid">
+          <label class="field"><span>Stat 1</span><input name="stat0value" type="text" placeholder="100+"><input name="stat0label" type="text" placeholder="Programs Broadcasted"></label>
+          <label class="field"><span>Stat 2</span><input name="stat1value" type="text" placeholder="50K+"><input name="stat1label" type="text" placeholder="Listeners Impacted"></label>
+          <label class="field"><span>Stat 3</span><input name="stat2value" type="text" placeholder="24/7"><input name="stat2label" type="text" placeholder="Availability"></label>
+          <label class="field"><span>Stat 4</span><input name="stat3value" type="text" placeholder="10+"><input name="stat3label" type="text" placeholder="Social Initiatives"></label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="settingsSubmit">Save settings</button>
+          <span class="muted" style="font-size:.85rem" id="settingsNote">Changes apply to the website and the Flutter app.</span>
+        </div>
+      </form>
+    </section>
+
 <div class="modal-backdrop" id="channelModal">
   <div class="modal">
     <div class="modal-head">

@@ -72,8 +72,65 @@
 
   /* --------------------------------------------------------------- loading */
   async function loadAll() {
-    await Promise.all([loadStats(), loadChannels(), loadMessages()]);
+    await Promise.all([loadStats(), loadChannels(), loadMessages(), loadSettings()]);
   }
+
+  /* ------------------------------------------------------------ site settings */
+  const settingsForm = document.getElementById('settingsForm');
+
+  const SETTINGS_FIELDS = [
+    'siteName', 'founder', 'tagline', 'heroTitle', 'heroSubtitle', 'aboutTitle', 'aboutText',
+    'email', 'phone', 'address', 'facebook', 'instagram', 'twitter', 'youtube',
+    'youtubeHandle', 'youtubeChannelId',
+  ];
+
+  async function loadSettings() {
+    if (!settingsForm) return;
+    try {
+      const site = await api.get('/site');
+      SETTINGS_FIELDS.forEach((name) => {
+        const input = settingsForm.elements[name];
+        if (input && typeof site[name] === 'string') input.value = site[name];
+      });
+      (site.stats || []).slice(0, 4).forEach((stat, i) => {
+        const v = settingsForm.elements[`stat${i}value`];
+        const l = settingsForm.elements[`stat${i}label`];
+        if (v) v.value = stat.value || '';
+        if (l) l.value = stat.label || '';
+      });
+    } catch (err) {
+      if (err.status === 401) showLogin();
+    }
+  }
+
+  settingsForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = document.getElementById('settingsSubmit');
+    const data = {};
+    SETTINGS_FIELDS.forEach((name) => {
+      const input = settingsForm.elements[name];
+      if (input) data[name] = input.value.trim();
+    });
+    data.stats = [0, 1, 2, 3]
+      .map((i) => ({
+        value: (settingsForm.elements[`stat${i}value`]?.value || '').trim(),
+        label: (settingsForm.elements[`stat${i}label`]?.value || '').trim(),
+      }))
+      .filter((stat) => stat.value || stat.label);
+
+    button.disabled = true;
+    button.textContent = 'Saving...';
+    try {
+      await api.put('/admin/settings', data, true);
+      toast('Settings saved - the website and the app will use them', 'success');
+    } catch (err) {
+      const first = err.errors ? Object.values(err.errors)[0] : null;
+      toast(first || err.message || 'Could not save settings', 'error');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Save settings';
+    }
+  });
 
   async function loadStats() {
     try {

@@ -174,6 +174,21 @@ class ApiClient {
     await _send('DELETE', '/admin/messages/$id', auth: true);
   }
 
+  Future<Map<String, dynamic>> site() async {
+    final data = await _send('GET', '/site');
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> youtubeLive() async {
+    final data = await _send('GET', '/youtube/live');
+    return (data as Map).cast<String, dynamic>();
+  }
+
+  Future<Map<String, dynamic>> updateSettings(Map<String, dynamic> payload) async {
+    final data = await _send('PUT', '/admin/settings', body: payload, auth: true);
+    return (data as Map).cast<String, dynamic>();
+  }
+
   Future<Map<String, dynamic>> stats() async {
     return await _send('GET', '/admin/stats', auth: true) as Map<String, dynamic>;
   }

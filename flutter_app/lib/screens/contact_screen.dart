@@ -14,11 +14,35 @@ class ContactScreen extends StatefulWidget {
 }
 
 class _ContactScreenState extends State<ContactScreen> {
+  String _contactEmail = 'narharipatil1969@gmail.com';
+  String _contactPhone = '+91 7709979585';
+
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _message = TextEditingController();
   bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSite();
+  }
+
+  Future<void> _loadSite() async {
+    try {
+      final site = await widget.api.site();
+      if (!mounted) return;
+      setState(() {
+        final email = site['email'] as String?;
+        final phone = site['phone'] as String?;
+        if (email != null && email.trim().isNotEmpty) _contactEmail = email;
+        if (phone != null && phone.trim().isNotEmpty) _contactPhone = phone;
+      });
+    } catch (_) {
+      // keep the defaults when the API is unreachable
+    }
+  }
 
   @override
   void dispose() {
@@ -133,15 +157,15 @@ class _ContactScreenState extends State<ContactScreen> {
         _ContactTile(
           icon: Icons.mail_rounded,
           label: 'Email',
-          value: 'narharipatil1969@gmail.com',
-          url: 'mailto:narharipatil1969@gmail.com',
+          value: _contactEmail,
+          url: 'mailto:$_contactEmail',
         ),
         const SizedBox(height: 10),
         _ContactTile(
           icon: Icons.phone_rounded,
           label: 'Phone',
-          value: '+91 7709979585',
-          url: 'tel:+917709979585',
+          value: _contactPhone,
+          url: 'tel:${_contactPhone.replaceAll(RegExp(r'[^+0-9]'), '')}',
         ),
         const SizedBox(height: 10),
         const _ContactTile(

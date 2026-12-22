@@ -31,9 +31,27 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _error;
 
   @override
+  String _tagline =
+      'Empowering communities through meaningful communication, education, and accessible radio services across the nation.';
+
+  @override
   void initState() {
     super.initState();
+    _loadSite();
     _load();
+  }
+
+  Future<void> _loadSite() async {
+    try {
+      final site = await widget.api.site();
+      final tagline = site['heroSubtitle'] as String?;
+      if (!mounted) return;
+      if (tagline != null && tagline.trim().isNotEmpty) {
+        setState(() => _tagline = tagline);
+      }
+    } catch (_) {
+      // keep the default copy when the API is unreachable
+    }
   }
 
   Future<void> _load() async {
@@ -200,7 +218,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Empowering communities through meaningful communication, education, and accessible radio services across the nation.',
+            _tagline,
             textAlign: TextAlign.center,
             style: TextStyle(color: Brand.inkSoft, fontSize: 14, height: 1.5),
           ),
