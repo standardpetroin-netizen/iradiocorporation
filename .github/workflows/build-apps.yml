@@ -35,9 +35,9 @@ jobs:
         working-directory: flutter_app
         run: flutter create . --platforms=android,ios,web --project-name iradio_corporation --org com.iradiocorporation
 
-      - name: Allow internet access in release builds
+      - name: Prepare native projects (INTERNET permission, lint)
         working-directory: flutter_app
-        run: python3 -c "import pathlib; p=pathlib.Path('android/app/src/main/AndroidManifest.xml'); s=p.read_text(); s = s if 'android.permission.INTERNET' in s else s.replace('<application', '<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <application', 1); p.write_text(s); print('INTERNET permission:', 'android.permission.INTERNET' in p.read_text())"
+        run: python3 tool/ci_patch.py
 
       - name: Dependencies
         working-directory: flutter_app
@@ -74,6 +74,10 @@ jobs:
       - name: Add Android/iOS platform folders
         working-directory: flutter_app
         run: flutter create . --platforms=android,ios,web --project-name iradio_corporation --org com.iradiocorporation
+      - name: Prepare native projects (INTERNET permission, lint)
+        working-directory: flutter_app
+        run: python3 tool/ci_patch.py
+
 
       - name: Dependencies
         working-directory: flutter_app
