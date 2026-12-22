@@ -26,6 +26,7 @@ const crypto = require('crypto');
 const express = require('express');
 const db = require('./db');
 const { seedDefaults } = require('./seed-data');
+const { fetchChannelVideos } = require('./youtube');
 const { getSettings, normalizeSettings, youtubeInfo } = require('./site-settings');
 
 const app = express();
@@ -326,6 +327,16 @@ app.get('/api/admin/stats', requireAdmin, (_req, res) => {
     messages: store.messages.length,
     unreadMessages: store.messages.filter((m) => !m.read).length,
     genres: new Set(store.channels.map((c) => c.genre)).size,
+  });
+});
+
+app.get('/api/youtube/videos', async (_req, res) => {
+  const site = getSettings();
+  const videos = await fetchChannelVideos({ channelId: site.youtubeChannelId, handle: site.youtubeHandle });
+  res.json({
+    channel: { handle: site.youtubeHandle, channelUrl: site.youtube, channelId: site.youtubeChannelId },
+    count: videos.length,
+    videos,
   });
 });
 

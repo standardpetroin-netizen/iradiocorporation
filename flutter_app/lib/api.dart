@@ -179,6 +179,12 @@ class ApiClient {
     return (data as Map).cast<String, dynamic>();
   }
 
+  Future<List<Map<String, dynamic>>> youtubeVideos() async {
+    final data = await _send('GET', '/youtube/videos');
+    final list = (data is Map ? data['videos'] : data) as List? ?? [];
+    return list.map((e) => (e as Map).cast<String, dynamic>()).toList();
+  }
+
   Future<Map<String, dynamic>> youtubeLive() async {
     final data = await _send('GET', '/youtube/live');
     return (data as Map).cast<String, dynamic>();

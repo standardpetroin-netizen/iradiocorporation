@@ -187,6 +187,11 @@
     return `<iframe src="${src}" title="i Radio 99.9 live video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`;
   }
 
+  function ytVideoIframe(id, autoplay = false) {
+    const src = `https://www.youtube.com/embed/${id}?rel=0&playsinline=1&autoplay=${autoplay ? 1 : 0}`;
+    return `<iframe src="${src}" title="i Radio 99.9 video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  }
+
   function ytUploadsEmbed(autoplay = false) {
     return `https://www.youtube.com/embed/videoseries?list=${ytPlaylistId()}&rel=0&autoplay=${autoplay ? 1 : 0}`;
   }
@@ -325,7 +330,9 @@
           ? `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(ch.name)} live video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`
           : ch.video_url
             ? `<video src="${escapeHtml(ch.video_url)}" controls playsinline style="width:100%;height:100%;object-fit:cover"></video>`
-            : ytIframe('uploads');
+            : YT.firstVideoId
+              ? ytVideoIframe(YT.firstVideoId)
+              : ytIframe('uploads');
       }
       const videoCaption = bar.querySelector('.player-video-caption');
       if (videoCaption) {
@@ -407,6 +414,6 @@
 
   window.IRadio = {
     api, toast, escapeHtml, initials, genreLabel, formatDate, Player, initPreloader, GENRE_LABELS,
-    YT, ytIframe, ytVideoId, ytEmbedSrc, ytUploadsEmbed, ytPlaylistId, siteReady, applySite,
+    YT, ytIframe, ytVideoIframe, ytVideoId, ytEmbedSrc, ytUploadsEmbed, ytPlaylistId, siteReady, applySite,
   };
 })();

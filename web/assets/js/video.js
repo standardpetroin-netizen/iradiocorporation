@@ -1,70 +1,107 @@
-/* Live video - the i Radio 99.9 YouTube channel.
- *
- * The channel's uploads playlist is embedded by default, so every video the
- * channel publishes shows up and plays automatically (newest first). If the
- * channel is live at that moment, the player switches to the live stream.
- */
+/* Live video - i Radio 99.9 channel.
+   The channel's videos come from /api/youtube/videos (no API key), newest first.
+   One video plays at a time by id: playlist embeds showed "Video unavailable"
+   for this channel, single video embeds work. */
 (function () {
   'use strict';
-  const { ytUploadsEmbed, ytIframe, YT } = window.IRadio;
+  const { api, ytVideoIframe, escapeHtml, YT } = window.IRadio;
 
-  function mount(frame, kind, autoplay) {
-    const box = frame.querySelector('.video-stage') || frame;
-    box.innerHTML =
-      kind === 'live'
-        ? ytIframe('live', autoplay)
-        : ytIframe('uploads', autoplay);
-    frame.dataset.loaded = kind;
+  const state = { videos: [], current: null, live: null };
+
+  function playerFrame() {
+    return document.querySelector('[data-video-frame]');
   }
 
-  async function liveState() {
+  function load(id, autoplay = true) {
+    const frame = playerFrame();
+    if (!frame || !id) return;
+    state.current = id;
+    frame.dataset.loaded = id;
+    frame.innerHTML = ytVideoIframe(id, autoplay);
+    frame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function posterMarkup(video) {
+    const thumb = video ? video.thumbnail : '';
+    const title = video ? video.title : 'Watch our videos';
+    return `
+      <button class="video-poster" type="button" ${thumb ? `style="background-image:linear-gradient(rgba(2,6,23,.55),rgba(2,6,23,.75)),url('${escapeHtml(thumb)}');background-size:cover;background-position:center"` : ''}>
+        <span class="live-pill" data-live-badge hidden><span class="live-dot"></span> Live now</span>
+        <span class="play-ring">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5Z"/></svg>
+        </span>
+        <strong data-live-poster-title>${escapeHtml(title)}</strong>
+        <span data-live-poster-sub>${state.videos.length} videos from ${escapeHtml(YT.handle)}</span>
+      </button>`;
+  }
+
+  function renderGrid() {
+    const grid = document.querySelector('[data-video-grid]');
+    if (!grid) return;
+    if (!state.videos.length) {
+      grid.innerHTML = `<p class="muted">No videos found yet. <a href="${YT.channelUrl}" target="_blank" rel="noopener">Open the channel on YouTube</a>.</p>`;
+      return;
+    }
+    grid.innerHTML = state.videos
+      .map(
+        (v, i) => `
+      <button class="video-card${v.id === state.current ? ' playing' : ''}" type="button" data-video-id="${escapeHtml(v.id)}">
+        <span class="video-thumb" style="background-image:url('${escapeHtml(v.thumbnail)}')">
+          ${v.duration ? `<span class="video-time">${escapeHtml(v.duration)}</span>` : ''}
+        </span>
+        <span class="video-title">${escapeHtml(v.title)}</span>
+        <span class="video-sub">${i === 0 ? 'Latest upload' : 'Watch now'}</span>
+      </button>`
+      )
+      .join('');
+    grid.querySelectorAll('[data-video-id]').forEach((card) => {
+      card.addEventListener('click', () => load(card.dataset.videoId));
+    });
+  }
+
+  function showLive() {
+    if (!state.live) return;
+    document.querySelectorAll('[data-live-badge]').forEach((el) => (el.hidden = false));
+    const title = document.querySelector('[data-live-poster-title]');
+    const sub = document.querySelector('[data-live-poster-sub]');
+    if (title) title.textContent = 'We are live now';
+    if (sub) sub.textContent = 'Tap to watch the live stream';
+    const frame = playerFrame();
+    if (frame) frame.dataset.live = '1';
+  }
+
+  async function init() {
+    const frame = playerFrame();
     try {
-      const res = await fetch('/api/youtube/live', { headers: { accept: 'application/json' } });
-      if (!res.ok) return { live: false };
-      return await res.json();
+      const [feed, live] = await Promise.all([
+        api.get('/youtube/videos'),
+        api.get('/youtube/live').catch(() => null),
+      ]);
+      state.videos = (feed && feed.videos) || [];
+      state.live = live && live.live ? live : null;
     } catch (err) {
-      return { live: false };
+      state.videos = [];
     }
+
+    if (frame) {
+      const first = state.videos[0];
+      frame.innerHTML = posterMarkup(first);
+      frame.querySelector('.video-poster')?.addEventListener('click', () => {
+        if (state.live && state.live.videoId) load(state.live.videoId);
+        else if (state.live) {
+          frame.innerHTML = `<iframe src="${YT.liveEmbed}" title="i Radio 99.9 live" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+        } else if (first) load(first.id);
+      });
+    }
+
+    renderGrid();
+    if (state.live) showLive();
+
+    document.querySelectorAll('[data-yt-link]').forEach((link) => {
+      link.setAttribute('href', YT.channelUrl);
+    });
   }
 
-  function paintLiveBadges(state) {
-    document.querySelectorAll('[data-live-badge]').forEach((el) => {
-      el.hidden = !state.live;
-    });
-    document.querySelectorAll('[data-live-only]').forEach((el) => {
-      el.hidden = !state.live;
-    });
-    document.querySelectorAll('[data-live-poster-title]').forEach((el) => {
-      el.textContent = state.live ? 'We are live right now' : 'Watch our videos';
-    });
-    document.querySelectorAll('[data-live-poster-sub]').forEach((el) => {
-      el.textContent = state.live
-        ? 'Press play to join the live broadcast'
-        : 'Every video from our channel, newest first';
-    });
-  }
-
-  document.querySelectorAll('[data-video-frame]').forEach((frame) => {
-    const poster = frame.querySelector('.video-poster');
-    const wantsLive = frame.dataset.videoFrame === 'live';
-    if (poster) {
-      poster.addEventListener('click', () => mount(frame, wantsLive ? 'live' : 'uploads', true));
-    }
-    if (frame.dataset.autoload === 'true') {
-      mount(frame, wantsLive ? 'live' : 'uploads', false);
-    }
-  });
-
-  document.querySelectorAll('[data-yt-link]').forEach((link) => {
-    link.setAttribute('href', YT.channelUrl);
-  });
-
-  document.querySelectorAll('[data-live-play]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const frame = document.querySelector('[data-video-frame]');
-      if (frame) mount(frame, 'live', true);
-    });
-  });
-
-  liveState().then(paintLiveBadges);
+  document.addEventListener('DOMContentLoaded', init);
+  window.IRadio.videoFeed = state;
 })();
