@@ -37,16 +37,7 @@ jobs:
 
       - name: Allow internet access in release builds
         working-directory: flutter_app
-        run: |
-          python3 - <<'PY'
-          import pathlib, re
-          p = pathlib.Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          if "android.permission.INTERNET" not in s:
-              s = s.replace("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
-              p.write_text(s)
-          print(s.splitlines()[0:4])
-          PY
+        run: python3 -c "import pathlib; p=pathlib.Path('android/app/src/main/AndroidManifest.xml'); s=p.read_text(); s = s if 'android.permission.INTERNET' in s else s.replace('<application', '<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <application', 1); p.write_text(s); print('INTERNET permission:', 'android.permission.INTERNET' in p.read_text())"
 
       - name: Dependencies
         working-directory: flutter_app

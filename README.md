@@ -205,6 +205,34 @@ On hosts with an ephemeral filesystem (e.g. Render free), `data/db.json` is rese
 on each deploy and the admin is recreated from these variables. Attach a persistent
 disk and set `DATA_DIR` to it if channel edits and messages must survive deploys.
 
+## Installing the app (APK / AAB / IPA)
+
+The mobile builds are produced by GitHub Actions, so no Android Studio or Mac is
+needed:
+
+1. Open the repository on GitHub -> **Actions** -> **Build Android & iOS apps**
+   -> **Run workflow** (it also runs on every push that touches `flutter_app/`).
+2. When the run finishes, download the artifacts from that run page:
+   - **iradio-android** -> `app-release.apk` (install directly on a phone) and
+     `app-release.aab` (upload to Google Play).
+   - **iradio-ios** -> `iRadio-unsigned.ipa` (unsigned: sign it with your Apple
+     Developer certificate before an iPhone will install it).
+
+The API address is baked in at build time. To point the app at another server,
+set the repository variable `API_BASE_URL` (Settings -> Secrets and variables ->
+Actions -> Variables), for example `https://iradiocorporation.com/api`.
+
+Building locally instead:
+
+```bash
+cd flutter_app
+flutter create . --platforms=android,ios,web --project-name iradio_corporation
+flutter pub get
+flutter build apk --release --dart-define=API_BASE_URL=https://iradiocorporation.com/api
+flutter build appbundle --release --dart-define=API_BASE_URL=https://iradiocorporation.com/api
+flutter build ios --release --no-codesign      # macOS only
+```
+
 ## Flutter app
 
 ```bash
