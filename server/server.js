@@ -21,6 +21,7 @@
  *   GET    /api/admin/stats             admin: dashboard counters
  */
 const path = require('path');
+const fs = require('fs');
 const crypto = require('crypto');
 const express = require('express');
 const db = require('./db');
@@ -283,16 +284,63 @@ app.get('/api/admin/stats', requireAdmin, (_req, res) => {
 /* ------------------------------------------------------------------- web */
 
 const WEB_DIR = path.join(__dirname, '..', 'web');
-app.use(express.static(WEB_DIR, { extensions: ['html'] }));
+const WEB_AVAILABLE = fs.existsSync(path.join(WEB_DIR, 'index.html'));
 
-app.get('*', (req, res, next) => {
-  if (req.path.startsWith('/api/')) return res.status(404).json({ message: 'Not found' });
-  const clean = req.path.replace(/\/+$/, '') || '/';
-  const file = clean === '/' ? 'index.html' : `${clean.slice(1)}.html`;
-  res.sendFile(path.join(WEB_DIR, file), (err) => (err ? next() : undefined));
+if (!WEB_AVAILABLE) {
+  console.warn(
+    `[web] website folder not found at ${WEB_DIR}.\n` +
+      '      Deploy the whole repository (host "Root Directory" must stay empty),\n' +
+      '      not just the server/ folder. The API keeps working meanwhile.'
+  );
+}
+
+// Friendly page shown when the website files were not uploaded with the API.
+const SETUP_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>iRadio Corporation - setup</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#f97316,#ec4899);font-family:system-ui,sans-serif;color:#fff;padding:24px}
+main{max-width:620px;background:rgba(0,0,0,.35);padding:36px;border-radius:28px;backdrop-filter:blur(8px)}
+h1{margin:0 0 12px;font-size:1.6rem}code{background:rgba(255,255,255,.18);padding:2px 6px;border-radius:6px}
+li{margin:6px 0;line-height:1.5}</style></head><body><main>
+<h1>API is running, website files are missing</h1>
+<p>The Node server started correctly but could not find the <code>web/</code> folder next to it.</p>
+<p>On your host, clear the <b>Root Directory</b> setting so the whole repository is
+deployed, then redeploy. The API endpoints under <code>/api/</code> already work.</p>
+<ul><li><code>/api/radio/channels</code> - catalog JSON</li>
+<li><code>/api/auth/login</code> - admin login</li></ul>
+</main></body></html>`;
+
+app.get('/favicon.ico', (_req, res) => {
+  const icon = path.join(WEB_DIR, 'assets', 'img', 'icon-32.png');
+  if (fs.existsSync(icon)) return res.sendFile(icon);
+  return res.status(204).end();
 });
 
-app.use((req, res) => res.status(404).json({ message: 'Not found' }));
+app.get('/api', (_req, res) =>
+  res.json({ service: 'iRadio Corporation API', status: 'ok', website: WEB_AVAILABLE })
+);
+
+if (WEB_AVAILABLE) {
+  app.use(express.static(WEB_DIR, { extensions: ['html'] }));
+
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/')) {
+      return res.status(404).json({ message: `Unknown API route: ${req.method} ${req.path}` });
+    }
+    const clean = req.path.replace(/\/+$/, '') || '/';
+    const file = clean === '/' ? 'index.html' : `${clean.slice(1)}.html`;
+    res.sendFile(path.join(WEB_DIR, file), (err) => (err ? next() : undefined));
+  });
+
+  app.use((req, res) => {
+    if (req.path.startsWith('/api/')) return res.status(404).json({ message: 'Not found' });
+    return res.status(404).sendFile(path.join(WEB_DIR, '404.html'));
+  });
+} else {
+  app.use((req, res) => {
+    if (req.path.startsWith('/api/')) return res.status(404).json({ message: 'Not found' });
+    return res.status(503).type('html').send(SETUP_PAGE);
+  });
+}
 
 // First boot on a fresh host: create the admin from ADMIN_EMAIL / ADMIN_PASSWORD
 // and load the starter catalog, so deployment needs no extra command.

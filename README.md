@@ -142,6 +142,35 @@ So a fresh deploy only needs these values, no shell command:
 
 Do not commit real values. `server/.env.example` lists them for local use.
 
+### Deploying on Render / Railway (one service)
+
+Deploy the **repository root**, not the `server/` folder:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | *leave empty* |
+| Build Command | `npm install` |
+| Start Command | `npm start` |
+| Health check path | `/api` |
+
+The root `package.json` installs the API dependencies and starts `server/server.js`,
+which serves the website, the admin panel and `/api/*` from the same URL. A
+`render.yaml` blueprint is included, so Render can create the service and the
+`AUTH_SECRET` automatically.
+
+### "Not found" in the browser
+
+If the page shows `{"message":"Not found"}` or a bare 404:
+
+1. Open `/api` on the same domain. `{"status":"ok","website":true}` means all good;
+   `"website":false` means only the API was uploaded - clear the Root Directory
+   setting and redeploy the whole repository.
+2. `/api/radio/channels` should return the station list. If it 404s, the deployed
+   build is stale - redeploy from the `main` branch.
+3. If the page loads but no stations appear, the browser is calling a different
+   API host. Set `window.IRADIO_API = 'https://your-server/api'` before
+   `assets/js/app.js` loads (see `web/assets/js/app.js`).
+
 On hosts with an ephemeral filesystem (e.g. Render free), `data/db.json` is reset
 on each deploy and the admin is recreated from these variables. Attach a persistent
 disk and set `DATA_DIR` to it if channel edits and messages must survive deploys.
