@@ -1,0 +1,154 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>iRadio Corporation - User Guide</title>
+<link rel="stylesheet" href="theme.css"></head><body>
+
+<section class="cover">
+  <div>
+    <div class="mark"><span class="dot">i</span> iRadio Corporation</div>
+    <h1>User Guide</h1>
+    <p class="lead">How to listen, watch, manage and publish on the iRadio Corporation platform - website, admin panel and mobile app.</p>
+  </div>
+  <div class="meta">Version 1.0.0 &nbsp;|&nbsp; December 2026 &nbsp;|&nbsp; iradiocorporation.com</div>
+</section>
+
+<div class="toc">
+  <strong>What is inside</strong>
+  <ol>
+    <li>The platform at a glance</li>
+    <li>Listening on the website</li>
+    <li>Watching channel videos (Live TV)</li>
+    <li>Contact form and messages</li>
+    <li>Admin panel: sign in and dashboard</li>
+    <li>Admin panel: managing radio stations</li>
+    <li>Admin panel: site settings (website + app)</li>
+    <li>Mobile app: install and use</li>
+    <li>Common problems and quick fixes</li>
+  </ol>
+</div>
+
+<h2>1. The platform at a glance</h2>
+<p>iRadio Corporation is one product in three parts that always stay in sync:</p>
+<div class="grid">
+  <div class="card"><strong>Website</strong><p>Public site with Home, About, Catalog, Live TV and Contact pages. No login needed to listen.</p></div>
+  <div class="card"><strong>Admin panel</strong><p>Private area at <span class="kbd">/admin</span> where you add stations, read messages and edit every text on the site.</p></div>
+  <div class="card"><strong>Mobile app</strong><p>Android app (APK) and iOS app (IPA) with the same design, same stations and same videos.</p></div>
+  <div class="card"><strong>API</strong><p>One Node.js service that feeds the website and the app, so one edit reaches both.</p></div>
+</div>
+<div class="note">Everything you change in the admin panel shows up on the website and in the app after a refresh. Nothing needs to be rebuilt.</div>
+
+<h2>2. Listening on the website</h2>
+<h3>2.1 Home page</h3>
+<ul>
+  <li>Press <strong>Start Listening</strong> to open the catalog, or <strong>Our Story</strong> for the About page.</li>
+  <li>Featured stations appear as cards. The play button on a card starts that station immediately.</li>
+  <li>The numbers under the hero (programs, listeners, availability, initiatives) are editable from the admin panel.</li>
+</ul>
+<h3>2.2 Catalog page</h3>
+<ul>
+  <li>Search by name or description in the search box.</li>
+  <li>Filter by genre chips (Music, News, Talk Shows, Rock, Jazz, Electronic and others).</li>
+  <li>Sort alphabetically or by newest; the count of matching stations updates as you type.</li>
+</ul>
+<h3>2.3 The player bar</h3>
+<table>
+  <tr><th>Control</th><th>What it does</th></tr>
+  <tr><td>Play / pause</td><td>Starts or pauses the current station. The station name and genre stay visible.</td></tr>
+  <tr><td>Volume slider</td><td>Sets the listening volume; the choice is remembered in the browser.</td></tr>
+  <tr><td>Video button</td><td>Expands the panel to show the channel video next to the audio.</td></tr>
+  <tr><td>Close</td><td>Stops playback and hides the player bar.</td></tr>
+</table>
+<p>The player keeps playing while you move between pages, so you can read the About page or send a message without losing the stream.</p>
+
+<h2>3. Watching channel videos (Live TV)</h2>
+<p>Open <strong>Live TV</strong> in the top menu. The page loads every video published on the i Radio 99.9 YouTube channel.</p>
+<ul>
+  <li>The newest video starts loading automatically in the large player.</li>
+  <li>Click any card in the video grid to play that video instead.</li>
+  <li>When the channel is broadcasting, a <strong>Live now</strong> banner appears and the live stream replaces the recorded video.</li>
+  <li><strong>Open on YouTube</strong> jumps to the channel page in a new tab.</li>
+</ul>
+<div class="note">The video list refreshes on its own. When you upload a new video to the channel, it appears on the site and in the app without any code change.</div>
+
+<h2>4. Contact form and messages</h2>
+<p>Visitors use <strong>Contact</strong> to send a name, email and message. Every submission is stored in the admin inbox and marked unread until you open it. The email address, phone number and office address shown on the page come from the admin settings.</p>
+
+<div class="pb"></div>
+<h2>5. Admin panel: sign in and dashboard</h2>
+<ol>
+  <li>Open <span class="kbd">https://iradiocorporation.com/admin</span>.</li>
+  <li>Enter the admin email and password you set in the host environment variables (<span class="kbd">ADMIN_EMAIL</span>, <span class="kbd">ADMIN_PASSWORD</span>).</li>
+  <li>Press <strong>Login</strong>. The session lasts 12 hours, then you sign in again.</li>
+</ol>
+<p>The dashboard shows four counters - total stations, active stations, featured stations and unread messages - plus the three working panels: Channels, Messages and Site settings.</p>
+<div class="note">Keep the admin password private. To change it, update <span class="kbd">ADMIN_PASSWORD</span> on the host and redeploy; the new password applies on the next start.</div>
+
+<h2>6. Admin panel: managing radio stations</h2>
+<p>Press <strong>Add channel</strong> to create a station, or <strong>Edit</strong> on any row to change it.</p>
+<table>
+  <tr><th>Field</th><th>Meaning</th></tr>
+  <tr><td>Name</td><td>Station name shown on cards, in the player and in search.</td></tr>
+  <tr><td>Stream URL</td><td>Direct audio stream (MP3/AAC/HLS). This is what actually plays.</td></tr>
+  <tr><td>Genre</td><td>Used by the genre filter chips.</td></tr>
+  <tr><td>Description</td><td>One or two lines shown on the station card.</td></tr>
+  <tr><td>Logo URL</td><td>Square image; initials are used when it is empty.</td></tr>
+  <tr><td>Video URL</td><td>Optional. A YouTube video, channel or HLS link for that station. Leave empty to use the i Radio 99.9 channel video.</td></tr>
+  <tr><td>Featured</td><td>Puts the station on the home page and on top of the catalog.</td></tr>
+  <tr><td>Active</td><td>Inactive stations disappear from the public site and the app but stay in the panel.</td></tr>
+</table>
+<p>Use the search box in the table to find a station quickly. <strong>Delete</strong> asks for confirmation and removes the station from both the site and the app.</p>
+
+<h2>7. Admin panel: site settings (website + app)</h2>
+<p>Scroll to <strong>Site settings</strong>. One form controls both the website and the mobile app.</p>
+<div class="grid">
+  <div class="card"><strong>Brand</strong><p>Site name, tagline, hero title and hero subtitle.</p></div>
+  <div class="card"><strong>About</strong><p>About heading, about text and founder name.</p></div>
+  <div class="card"><strong>Contact</strong><p>Email, phone and address. Links are built automatically (mailto / tel).</p></div>
+  <div class="card"><strong>Social</strong><p>Facebook, Instagram, Twitter and YouTube links used in the footer.</p></div>
+  <div class="card"><strong>Stats</strong><p>Four value + label pairs for the home page counters.</p></div>
+  <div class="card"><strong>YouTube</strong><p>Channel handle and channel ID. Change these to publish videos from a different channel.</p></div>
+</div>
+<p>Press <strong>Save settings</strong>. The website applies the values on the next page load and the app on its next refresh. Validation errors (for example an invalid email) are shown under the field.</p>
+<div class="note">To use a different YouTube channel, paste its channel ID (the value that starts with <span class="kbd">UC...</span>). The handle is only used for the "Open on YouTube" link.</div>
+
+<h2>8. Mobile app: install and use</h2>
+<h3>8.1 Android</h3>
+<ol>
+  <li>Download <span class="kbd">iRadio-Corporation-1.0.0.apk</span> from the release page.</li>
+  <li>Open the file. Android asks for permission to install from this source - allow it once.</li>
+  <li>Install and open <strong>iRadio Corporation</strong>.</li>
+</ol>
+<h3>8.2 iPhone</h3>
+<p>The published IPA is unsigned, so it cannot be installed by tapping. Sign it with your own Apple ID using AltStore, Sideloadly or Xcode, then install. For App Store distribution an Apple Developer account and a signed build are required.</p>
+<h3>8.3 Inside the app</h3>
+<ul>
+  <li><strong>Home</strong> - hero text, stats and featured stations, all from the same settings.</li>
+  <li><strong>Catalog</strong> - search, genre filters and instant playback.</li>
+  <li><strong>Live TV</strong> - the channel's videos as a list; tap one to play it in the app.</li>
+  <li><strong>About</strong> and <strong>Contact</strong> - the same content and contact details as the site.</li>
+  <li><strong>Player bar</strong> - stays at the bottom; the TV icon opens Live TV without stopping the audio.</li>
+</ul>
+
+<div class="pb"></div>
+<h2>9. Common problems and quick fixes</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause and fix</th></tr>
+  <tr><td>"Video unavailable" in the player</td><td>The old live embed was used. Reload the page; the player now loads a normal video from the channel list. If it repeats, open Live TV and pick another video.</td></tr>
+  <tr><td>No videos in the Live TV grid</td><td>The channel ID is wrong or the channel has no public uploads. Check the YouTube channel ID in Site settings.</td></tr>
+  <tr><td>Site shows only JSON, "API is running, website files are missing"</td><td>Only the server folder was deployed. Deploy the whole repository (root directory empty) or upload the server folder including <span class="kbd">server/public</span>.</td></tr>
+  <tr><td>Admin changes do not appear</td><td>Reload the page (the site caches settings for one visit). In the app, pull down to refresh.</td></tr>
+  <tr><td>Stations and messages reset after a redeploy</td><td>The host uses an ephemeral disk. Attach a persistent disk and set <span class="kbd">DATA_DIR</span> to it.</td></tr>
+  <tr><td>Audio does not start</td><td>Browsers block autoplay: press play once. On iOS, check the silent switch.</td></tr>
+  <tr><td>Login fails</td><td>The email and password must match the host environment variables exactly. After changing them, restart the service.</td></tr>
+</table>
+
+<h3>Everyday checklist</h3>
+<div class="card soft">
+  <ul>
+    <li>New station? Admin -> Add channel, then set Featured if it should appear on the home page.</li>
+    <li>New video? Upload to the YouTube channel - it appears on Live TV by itself.</li>
+    <li>New address or number? Admin -> Site settings -> Contact -> Save.</li>
+    <li>Check the inbox weekly and mark messages as read.</li>
+  </ul>
+</div>
+
+<p class="footer-note">iRadio Corporation &middot; User Guide v1.0.0 &middot; prepared December 2026 &middot; iradiocorporation.com</p>
+</body></html>

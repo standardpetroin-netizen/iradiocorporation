@@ -1,0 +1,216 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>iRadio Corporation - Technology Stack</title>
+<link rel="stylesheet" href="theme.css"></head><body>
+
+<section class="cover">
+  <div>
+    <div class="mark"><span class="dot">i</span> iRadio Corporation</div>
+    <h1>Technology Stack</h1>
+    <p class="lead">Backend, frontend, integrations, Flutter app and the Android / iOS build pipeline - end to end, with the files that make it work.</p>
+  </div>
+  <div class="meta">Version 1.0.0 &nbsp;|&nbsp; December 2026 &nbsp;|&nbsp; github.com/standardpetroin-netizen/iradiocorporation</div>
+</section>
+
+<div class="toc">
+  <strong>What is inside</strong>
+  <ol>
+    <li>Architecture in one page</li>
+    <li>Backend - Node.js + Express API</li>
+    <li>Data layer - JSON store and auth</li>
+    <li>YouTube integration</li>
+    <li>Frontend - the website and admin panel</li>
+    <li>Flutter app</li>
+    <li>Builds: APK, AAB and IPA</li>
+    <li>Hosting, environment and operations</li>
+    <li>Dependency and endpoint reference</li>
+  </ol>
+</div>
+
+<h2>1. Architecture in one page</h2>
+<pre>Browser (web/)            Flutter app (flutter_app/)
+   |  fetch /api/*             |  http /api/*
+   +-----------+---------------+
+               |
+        Express API (server/server.js)
+               |
+   +-----------+-------------+
+   |                         |
+JSON store (db.json)     YouTube channel
+data/users, channels,    /videos page + /live
+messages, settings       (cached 10 min / 2 min)</pre>
+<p>One service serves both the website and the API, so the site, the admin panel and the app read exactly the same data. The website is plain static files, the app is a Flutter client, and both talk to the same REST endpoints.</p>
+<div class="grid">
+  <div class="card"><strong>No build step for web</strong><p>HTML, CSS and ES5/ES6 JavaScript served directly by Express. Editing a file and redeploying is the whole release.</p></div>
+  <div class="card"><strong>No external database</strong><p>The data layer is a single JSON file with atomic writes - easy to back up, no service to run.</p></div>
+  <div class="card"><strong>No API keys</strong><p>YouTube videos and live status are read from public channel pages, so no Google Cloud project or key is needed.</p></div>
+  <div class="card"><strong>One CI pipeline</strong><p>GitHub Actions builds the APK, the AAB and the unsigned IPA on every relevant push.</p></div>
+</div>
+
+<h2>2. Backend - Node.js + Express API</h2>
+<p><span class="tag">Node.js 18+</span><span class="tag">Express 4</span><span class="tag">crypto</span><span class="tag">fs</span></p>
+<table>
+  <tr><th>File</th><th>Responsibility</th></tr>
+  <tr><td><span class="kbd">server/server.js</span></td><td>HTTP server, all routes, token auth, static hosting of the website, YouTube endpoints, first-boot seeding.</td></tr>
+  <tr><td><span class="kbd">server/db.js</span></td><td>JSON store: read/write cache, atomic write (tmp file + rename), password hashing helpers, id generation.</td></tr>
+  <tr><td><span class="kbd">server/site-settings.js</span></td><td>Default site settings, validation and normalisation, derived YouTube URLs.</td></tr>
+  <tr><td><span class="kbd">server/youtube.js</span></td><td>Reads the channel's video list, caches it for 10 minutes.</td></tr>
+  <tr><td><span class="kbd">server/seed-data.js</span></td><td>Starter catalog and the <span class="kbd">seedDefaults()</span> used by the seeder and by first boot.</td></tr>
+</table>
+<h3>2.1 Request lifecycle</h3>
+<ol>
+  <li><span class="kbd">express.json()</span> parses bodies; static middleware serves <span class="kbd">web/</span> (or <span class="kbd">server/public/</span>).</li>
+  <li>Public routes answer without auth; admin routes pass through <span class="kbd">requireAdmin</span>.</li>
+  <li>Unknown <span class="kbd">/api/*</span> paths return JSON 404; other paths get a branded HTML 404 page.</li>
+</ol>
+<h3>2.2 Static site resolution</h3>
+<pre>WEB_DIR  (env)  ->  ../web  ->  server/public  ->  server/web</pre>
+<p>This is what lets the same code run when the whole repository is deployed and when only the <span class="kbd">server/</span> folder is deployed. <span class="kbd">npm run sync-web</span> refreshes the bundled copy inside <span class="kbd">server/public</span>.</p>
+
+<h2>3. Data layer - JSON store and auth</h2>
+<h3>3.1 Storage</h3>
+<ul>
+  <li>One file: <span class="kbd">DATA_DIR/db.json</span> (default <span class="kbd">server/data/db.json</span>).</li>
+  <li>Collections: <span class="kbd">users</span>, <span class="kbd">channels</span>, <span class="kbd">messages</span>, <span class="kbd">settings</span>, <span class="kbd">meta</span>.</li>
+  <li>Writes go to a temporary file and are renamed over the original, so a crash cannot leave half-written JSON.</li>
+  <li>A missing or invalid file is recreated from defaults instead of crashing the service.</li>
+</ul>
+<h3>3.2 Passwords and sessions</h3>
+<ul>
+  <li>Passwords: <span class="kbd">crypto.scryptSync</span> with a random 16-byte salt, stored as salt + hash. Never stored in clear text.</li>
+  <li>Tokens: base64url payload (user id, role, expiry) signed with HMAC-SHA256 using <span class="kbd">AUTH_SECRET</span>; 12 hour lifetime.</li>
+  <li>The browser keeps the token in <span class="kbd">localStorage</span>; the app keeps it in <span class="kbd">shared_preferences</span>.</li>
+  <li>Admin routes verify the signature, the expiry and the role before touching data.</li>
+</ul>
+<h3>3.3 First boot</h3>
+<p>On start the server creates the admin user from <span class="kbd">ADMIN_EMAIL</span> / <span class="kbd">ADMIN_PASSWORD</span> when no user exists, and seeds the starter catalog when there are no channels. A fresh deploy therefore works with no shell command.</p>
+
+<h2>4. YouTube integration</h2>
+<p><span class="tag">HTTP fetch</span><span class="tag">HTML parsing</span><span class="tag">10 min cache</span></p>
+<ul>
+  <li><strong>Video list</strong> - <span class="kbd">GET /api/youtube/videos</span> reads <span class="kbd">youtube.com/@handle/videos</span>, parses the embedded page data for video id, title and duration, and returns up to 24 entries with thumbnail URLs.</li>
+  <li><strong>Live status</strong> - <span class="kbd">GET /api/youtube/live</span> checks the channel's live page for a running broadcast; result cached for 2 minutes.</li>
+  <li><strong>Playback</strong> - the site and the app embed <span class="kbd">youtube.com/embed/&lt;videoId&gt;</span>, one video at a time. The playlist embed is deliberately not used because it reported "video unavailable" for this channel.</li>
+  <li><strong>Changing channel</strong> - the channel ID and handle are stored in site settings, so the owner can switch channels from the admin panel without code changes.</li>
+</ul>
+<div class="note">No API key, no quota: only public pages are read, and the parsed result is cached in memory so YouTube is hit at most once every ten minutes.</div>
+
+<div class="pb"></div>
+<h2>5. Frontend - the website and admin panel</h2>
+<p><span class="tag">HTML5</span><span class="tag">CSS custom properties</span><span class="tag">Vanilla JS</span><span class="tag">HTML5 Audio</span><span class="tag">YouTube iframe</span></p>
+<table>
+  <tr><th>File</th><th>Responsibility</th></tr>
+  <tr><td><span class="kbd">web/assets/js/app.js</span></td><td>Shared core: API client with token, toasts, nav, genre labels, audio player with video panel, site-settings loader (<span class="kbd">data-site</span>, <span class="kbd">data-site-href</span>, <span class="kbd">data-stat</span>).</td></tr>
+  <tr><td><span class="kbd">web/assets/js/home.js</span></td><td>Hero counters animation and featured station cards.</td></tr>
+  <tr><td><span class="kbd">web/assets/js/catalog.js</span></td><td>Search, genre filter, sorting, station grid.</td></tr>
+  <tr><td><span class="kbd">web/assets/js/stations.js</span></td><td>Station card renderer shared by home and catalog.</td></tr>
+  <tr><td><span class="kbd">web/assets/js/video.js</span></td><td>Live TV: fetch video feed, render grid, switch the playing video, live banner.</td></tr>
+  <tr><td><span class="kbd">web/assets/js/admin.js</span></td><td>Login, dashboard, channel CRUD, message inbox, site settings form.</td></tr>
+  <tr><td><span class="kbd">web/assets/js/contact.js</span></td><td>Contact form validation and submission.</td></tr>
+  <tr><td><span class="kbd">web/assets/css/style.css</span></td><td>Design system: orange-to-pink gradient brand, cards, chips, player bar, responsive layout.</td></tr>
+</table>
+<h3>5.1 Pages</h3>
+<p><span class="kbd">index.html</span> home &middot; <span class="kbd">catalog.html</span> stations &middot; <span class="kbd">live.html</span> channel videos &middot; <span class="kbd">about.html</span> &middot; <span class="kbd">contact.html</span> &middot; <span class="kbd">admin.html</span> panel &middot; <span class="kbd">404.html</span> not found.</p>
+<h3>5.2 Design and behaviour notes</h3>
+<ul>
+  <li>Brand palette: orange <span class="kbd">#f97316</span>, pink <span class="kbd">#ec4899</span>, ink <span class="kbd">#0f172a</span>; gradient hero, soft cards, pill buttons.</li>
+  <li>Settings are fetched once per page load from <span class="kbd">/api/site</span> and written into the DOM through data attributes - no template engine.</li>
+  <li>The player uses a single <span class="kbd">&lt;audio&gt;</span> element, so playback survives page navigation and only one station plays at a time.</li>
+  <li>Icons and PWA artwork live in <span class="kbd">web/assets/img/</span>; the favicon route is served by Express to avoid 404 noise.</li>
+</ul>
+
+<h2>6. Flutter app</h2>
+<p><span class="tag">Flutter 3.5x</span><span class="tag">Dart 3.3+</span><span class="tag">just_audio</span><span class="tag">webview_flutter</span><span class="tag">http</span><span class="tag">url_launcher</span><span class="tag">shared_preferences</span></p>
+<table>
+  <tr><th>Layer</th><th>Files</th><th>Notes</th></tr>
+  <tr><td>Screens</td><td><span class="kbd">home_screen</span>, <span class="kbd">catalog_screen</span>, <span class="kbd">live_tv_screen</span>, <span class="kbd">about_screen</span>, <span class="kbd">contact_screen</span>, <span class="kbd">admin_screen</span></td><td>Bottom navigation plus a persistent mini player.</td></tr>
+  <tr><td>Services</td><td><span class="kbd">api.dart</span>, <span class="kbd">player_service.dart</span></td><td>REST client with token storage; audio playback with a change notifier.</td></tr>
+  <tr><td>Widgets</td><td><span class="kbd">station_card</span>, <span class="kbd">mini_player</span>, <span class="kbd">brand_widgets</span></td><td>Same visual language as the site: gradient buttons, rounded cards.</td></tr>
+  <tr><td>Theme</td><td><span class="kbd">theme.dart</span></td><td>Brand colours, gradient, text styles shared by every screen.</td></tr>
+</table>
+<h3>6.1 How the app talks to the platform</h3>
+<ul>
+  <li><span class="kbd">API_BASE_URL</span> is passed at build time (<span class="kbd">--dart-define</span>) and defaults to <span class="kbd">https://iradiocorporation.com/api</span>.</li>
+  <li>Live TV loads the video list from the API and plays the chosen video inside a WebView (<span class="kbd">webview_flutter</span>), with a live banner when the channel is broadcasting.</li>
+  <li>Home and Contact read <span class="kbd">/api/site</span>, so texts and contact details match the website automatically.</li>
+  <li>External links (YouTube, mail, phone) open through <span class="kbd">url_launcher</span>.</li>
+</ul>
+
+<h2>7. Builds: APK, AAB and IPA</h2>
+<table>
+  <tr><th>Artifact</th><th>Command</th><th>Use</th></tr>
+  <tr><td><span class="kbd">app-release.apk</span></td><td><span class="kbd">flutter build apk --release</span></td><td>Direct install on Android phones; sideloading and internal distribution.</td></tr>
+  <tr><td><span class="kbd">app-release.aab</span></td><td><span class="kbd">flutter build appbundle --release</span></td><td>Google Play upload (Play requires an app bundle, not an APK).</td></tr>
+  <tr><td><span class="kbd">Runner.app -> IPA</span></td><td><span class="kbd">flutter build ios --release --no-codesign</span> then zip <span class="kbd">Payload/Runner.app</span></td><td>iOS build; unsigned, so it must be signed with an Apple ID or certificate before installing.</td></tr>
+</table>
+<h3>7.1 CI pipeline</h3>
+<p><span class="kbd">.github/workflows/build-apps.yml</span> runs two jobs on GitHub-hosted runners:</p>
+<ol>
+  <li><strong>Android (ubuntu)</strong> - Java 17, Flutter stable, <span class="kbd">flutter create . --platforms=android,ios,web</span>, <span class="kbd">tool/ci_patch.py</span>, then the release APK and AAB; both are uploaded as the <span class="kbd">iradio-android</span> artifact.</li>
+  <li><strong>iOS (macos)</strong> - same preparation, <span class="kbd">flutter build ios --no-codesign</span>, packaged as <span class="kbd">iRadio-unsigned.ipa</span> and uploaded as <span class="kbd">iradio-ios</span>.</li>
+</ol>
+<h3>7.2 The native patch step</h3>
+<p><span class="kbd">flutter_app/tool/ci_patch.py</span> makes the generated platform folders production ready:</p>
+<ul>
+  <li>adds <span class="kbd">android.permission.INTERNET</span> to the release manifest (audio streaming, API and WebView need it);</li>
+  <li>disables release lint in Gradle, which otherwise fails on a plugin's lint task.</li>
+</ul>
+<h3>7.3 Signing</h3>
+<ul>
+  <li>Android release builds currently use the debug keystore from the Flutter template - installable, but not suitable for Play. Create an upload keystore, add <span class="kbd">key.properties</span> and a signing config before the first Play release.</li>
+  <li>iOS distribution needs an Apple Developer account, a distribution certificate and a provisioning profile; the pipeline produces the unsigned binary so signing can happen outside CI.</li>
+</ul>
+<p>Published builds: release <span class="kbd">v1.0.0</span> with APK (52 MB), AAB (52 MB) and unsigned IPA (8 MB).</p>
+
+<div class="pb"></div>
+<h2>8. Hosting, environment and operations</h2>
+<h3>8.1 Runtime</h3>
+<p>One Node service behind the domain. Both deployment shapes are supported:</p>
+<ul>
+  <li><strong>Whole repository</strong> - build <span class="kbd">npm install</span>, start <span class="kbd">npm start</span>; the site is served from <span class="kbd">web/</span>.</li>
+  <li><strong>Only <span class="kbd">server/</span></strong> - start <span class="kbd">node server.js</span>; the site is served from <span class="kbd">server/public/</span>.</li>
+</ul>
+<h3>8.2 Environment variables</h3>
+<table>
+  <tr><th>Variable</th><th>Purpose</th></tr>
+  <tr><td><span class="kbd">PORT</span></td><td>Port to listen on; most hosts inject it.</td></tr>
+  <tr><td><span class="kbd">AUTH_SECRET</span></td><td>Signs admin tokens. Long random value; changing it logs everyone out.</td></tr>
+  <tr><td><span class="kbd">ADMIN_EMAIL</span>, <span class="kbd">ADMIN_PASSWORD</span></td><td>Admin account created on first boot.</td></tr>
+  <tr><td><span class="kbd">DATA_DIR</span></td><td>Folder for <span class="kbd">db.json</span>; point it at a persistent disk to survive redeploys.</td></tr>
+  <tr><td><span class="kbd">WEB_DIR</span></td><td>Optional override for the website folder.</td></tr>
+  <tr><td><span class="kbd">API_BASE_URL</span></td><td>App build-time constant (Flutter <span class="kbd">--dart-define</span>), not a server variable.</td></tr>
+</table>
+<h3>8.3 Health and diagnostics</h3>
+<p><span class="kbd">GET /api</span> returns service name, status and whether website files were found (<span class="kbd">website: true/false</span>). That single check separates an API problem from a deployment-folder problem.</p>
+<h3>8.4 Backups</h3>
+<p>Copy <span class="kbd">db.json</span> for a full backup of stations, messages, users and settings. Restoring it restores the platform.</p>
+
+<h2>9. Dependency and endpoint reference</h2>
+<h3>9.1 Runtime dependencies</h3>
+<table>
+  <tr><th>Where</th><th>Package</th><th>Version</th></tr>
+  <tr><td>Server</td><td>express</td><td>^4</td></tr>
+  <tr><td>Flutter</td><td>http</td><td>^1.2.1</td></tr>
+  <tr><td>Flutter</td><td>just_audio</td><td>^0.9.36</td></tr>
+  <tr><td>Flutter</td><td>shared_preferences</td><td>^2.2.2</td></tr>
+  <tr><td>Flutter</td><td>webview_flutter</td><td>^4.7.0</td></tr>
+  <tr><td>Flutter</td><td>url_launcher</td><td>^6.2.5</td></tr>
+</table>
+<h3>9.2 API endpoints</h3>
+<table>
+  <tr><th>Method</th><th>Path</th><th>Auth</th><th>Purpose</th></tr>
+  <tr><td>POST</td><td><span class="kbd">/api/auth/login</span></td><td>-</td><td>Admin sign in, returns token</td></tr>
+  <tr><td>GET</td><td><span class="kbd">/api/auth/me</span></td><td>admin</td><td>Current admin</td></tr>
+  <tr><td>GET</td><td><span class="kbd">/api/site</span></td><td>-</td><td>Site settings + derived YouTube URLs</td></tr>
+  <tr><td>GET</td><td><span class="kbd">/api/radio/channels</span></td><td>-</td><td>Active stations (search, genre)</td></tr>
+  <tr><td>GET</td><td><span class="kbd">/api/radio/featured</span></td><td>-</td><td>Featured stations</td></tr>
+  <tr><td>GET</td><td><span class="kbd">/api/radio/genres</span></td><td>-</td><td>Genre list</td></tr>
+  <tr><td>GET</td><td><span class="kbd">/api/youtube/videos</span></td><td>-</td><td>Channel video feed</td></tr>
+  <tr><td>GET</td><td><span class="kbd">/api/youtube/live</span></td><td>-</td><td>Is the channel live now</td></tr>
+  <tr><td>POST</td><td><span class="kbd">/api/contact</span></td><td>-</td><td>Contact form submission</td></tr>
+  <tr><td>GET/POST/PUT/DELETE</td><td><span class="kbd">/api/admin/channels[/:id]</span></td><td>admin</td><td>Station management</td></tr>
+  <tr><td>GET/PATCH/DELETE</td><td><span class="kbd">/api/admin/messages[/:id]</span></td><td>admin</td><td>Inbox</td></tr>
+  <tr><td>GET</td><td><span class="kbd">/api/admin/stats</span></td><td>admin</td><td>Dashboard counters</td></tr>
+  <tr><td>PUT</td><td><span class="kbd">/api/admin/settings</span></td><td>admin</td><td>Save site settings</td></tr>
+</table>
+
+<p class="footer-note">iRadio Corporation &middot; Technology Stack v1.0.0 &middot; prepared December 2026 &middot; iradio99.9 channel &middot; iradiocorporation.com</p>
+</body></html>
