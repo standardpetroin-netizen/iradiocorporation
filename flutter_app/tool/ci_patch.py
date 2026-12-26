@@ -8,12 +8,16 @@ fixing before a release build works:
     it in the debug/profile manifests).
   * The Android lint task of some plugins (webview_flutter_android) crashes on
     newer AGP/JDK combinations, so release lint is turned off.
+  * Google Play has the app registered as com.iradiocorporation.app, but
+    `flutter create` derives the applicationId from --org and --project-name
+    (com.iradiocorporation.iradio_corporation), so it is overridden here.
 
 Run from the flutter_app folder after `flutter create .`:
 
     python3 tool/ci_patch.py
 """
 import pathlib
+import re
 import sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -62,6 +66,27 @@ for name, snippet in (("build.gradle.kts", lint_kt), ("build.gradle", lint_groov
     text = text.replace("android {", "android {" + snippet, 1)
     gradle.write_text(text)
     changed.append(f"disabled release lint in {name}")
+    break
+
+# --- Android: Play application id -------------------------------------------
+# Play Console only accepts a bundle whose package name matches the app entry
+# (com.iradiocorporation.app). Override the generated applicationId; the
+# namespace stays as generated so the relative ".MainActivity" still resolves.
+PLAY_APP_ID = "com.iradiocorporation.app"
+for name in ("build.gradle.kts", "build.gradle"):
+    gradle = root / "android" / "app" / name
+    if not gradle.exists():
+        continue
+    text = gradle.read_text()
+    if name.endswith(".kts"):
+        patched = re.sub(r'applicationId\s*=\s*"[^"]+"', f'applicationId = "{PLAY_APP_ID}"', text)
+    else:
+        patched = re.sub(r'applicationId\s*=?\s*"[^"]+"', f'applicationId "{PLAY_APP_ID}"', text)
+    if patched == text:
+        print(f"! no applicationId line found in {gradle}", file=sys.stderr)
+        sys.exit(1)
+    gradle.write_text(patched)
+    changed.append(f"set applicationId {PLAY_APP_ID} in {name}")
     break
 
 print("[ci_patch] " + (", ".join(changed) if changed else "nothing to change"))
