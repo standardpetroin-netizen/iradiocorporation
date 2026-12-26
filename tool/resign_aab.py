@@ -84,6 +84,16 @@ def main() -> int:
     verify = subprocess.run(["jarsigner", "-verify", bundle], capture_output=True, text=True)
     ok = "jar verified" in verify.stdout
     print(f"[resign] {bundle} verified: {ok}")
+    if ok:
+        with zipfile.ZipFile(bundle) as z:
+            certs = [
+                z.read(n)
+                for n in z.namelist()
+                if n.startswith("META-INF/") and n.upper().endswith((".RSA", ".DSA", ".EC"))
+            ]
+        if not certs or any(b"Android Debug" in c for c in certs):
+            print("[resign] bundle is still signed with the debug key")
+            ok = False
     shutil.rmtree(work, ignore_errors=True)
     return 0 if ok else 1
 
